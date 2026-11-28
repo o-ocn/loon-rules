@@ -527,6 +527,56 @@ class TestWorkflowFilesIntegrity(unittest.TestCase):
         self.assertIn("concurrency:", content)
         self.assertIn("alert-suppression-${{ steps.cache_scope.outputs.scope }}", content)
         self.assertIn("restore-keys:", content)
+        # 5. 已切换为 NotifyHub Secrets，不再直接依赖独立 Bot 凭据
+        self.assertIn("NOTIFY_HUB_URL: ${{ secrets.NOTIFY_HUB_URL }}", content)
+        self.assertIn("NOTIFY_HUB_KEY: ${{ secrets.NOTIFY_HUB_KEY }}", content)
+        self.assertNotIn("TELEGRAM_BOT_TOKEN", content)
+
+    def test_send_notifyhub_message_contracts(self):
+        # 1. 缺少凭据直接失败
+        ok, reason = notify_mod.send_notifyhub_message("", "", "标题", "正文")
+        self.assertFalse(ok)
+        self.assertEqual(reason, "NOTIFYHUB_CREDENTIALS_MISSING")
+
+        # 2. 成功返回 200 ok=true
+        mock_resp = MagicMock()
+        mock_resp.status = 200
+        mock_resp.read.return_value = json.dumps({"ok": True, "messageId": 42}).encode("utf-8")
+        mock_resp.__enter__.return_value = mock_resp
+        with patch("urllib.request.urlopen", return_value=mock_resp) as mock_open:
+            ok, reason = notify_mod.send_notifyhub_message(
+                "https://notify-hub.example.workers.dev",
+                "nh_secret_key_for_test_123456",
+                "规则更新异常",
+                "正文内容",
+                level="error",
+                run_url="https://github.com/o-ocn/loon-rules/actions/runs/1",
+            )
+            self.assertTrue(ok)
+            self.assertEqual(reason, "SUCCESS")
+            req_obj = mock_open.call_args.args[0]
+            self.assertEqual(req_obj.full_url, "https://notify-hub.example.workers.dev/api/v1/notify")
+            self.assertEqual(req_obj.get_header("Authorization"), "Bearer nh_secret_key_for_test_123456")
+
+        # 3. 失败不泄露 Key 与响应正文
+        secret_key = "nh_super_secret_do_not_leak_999"
+        err_403 = urllib.error.HTTPError(
+            url="https://notify-hub.example.workers.dev/api/v1/notify",
+            code=403,
+            msg="Forbidden",
+            hdrs={},
+            fp=StringIO(json.dumps({"ok": False, "error": f"bad key {secret_key}"})),
+        )
+        with patch("urllib.request.urlopen", side_effect=err_403), patch("sys.stdout", new_callable=StringIO) as out:
+            ok, reason = notify_mod.send_notifyhub_message(
+                "https://notify-hub.example.workers.dev",
+                secret_key,
+                "测试",
+                "正文",
+            )
+            self.assertFalse(ok)
+            self.assertEqual(reason, "CLIENT_ERROR_HTTP_403")
+            self.assertNotIn(secret_key, out.getvalue() + reason)
 
     def test_workflows_execute_test_telegram_alerts(self):
         # 验证 test_telegram_alerts 在两主要流水线中被显式调用

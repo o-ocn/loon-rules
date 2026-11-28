@@ -18,6 +18,11 @@
 
 ## 二、当前状态与基线定型
 
+- **2026-11-28 异常通知通道迁移至 NotifyHub（不改规则/DNS/策略/发布产物）**：
+  - **改动范围**：将 `.github/workflows/notify-exceptions.yml` 与 `scripts/notify_telegram.py` 从原独立机器人 `@Loon_Rules_Push_bot`（`TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID`）迁移至个人统一通知中心 **NotifyHub**（`POST /api/v1/notify`，`NOTIFY_HUB_URL` + `NOTIFY_HUB_KEY`，专属话题「Loon Rules」）；保留全部受信事件门禁、24h 按步骤细粒度去重、恢复静默清抑制、输入脱敏与凭据零回显红线，并保留 `send_telegram_message` 兼容层。
+  - **凭据与清理**：已通过 GitHub Actions Secrets API 加密写入 `NOTIFY_HUB_URL` 与 `NOTIFY_HUB_KEY`，并移除旧 `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID`；代码与文档零明文凭据。旧独立 Bot `@Loon_Rules_Push_bot` 可由所有者随时在 `@BotFather` 删除。
+  - **实测验证**：`tests/test_telegram_alerts.py` + `tests/test_notification_guards.py` 全部 24 项单元测试通过（含新增 NotifyHub 契约与工作流 Secrets 静态断言）；实跑 `scripts/notify_telegram.py --event-type test` 成功送达 `@ovo_NotifyBot` 的「Loon Rules」话题（`ok=true`）；恢复起点 `9b0e765`。
+
 - **2026-11-28 Muse App 精确分流补漏**：真机请求记录显示 `graph.meta.ai`、`hatch-api.meta.ai` 和 `hatch.metaaivm.com` 的 TCP 请求落入 `FINAL`。将 3 个完整域名精确归入 `AI-Overseas`，覆盖 Muse 的 AI 接口与 VM 入口。Facebook 和 Meta 的通用接口继续沿用原分流。本地构建 `AI-Overseas` 从 45 增至 48 条，内容版本 `c0daa59bce83`。57 项规则、47 项通知与发布、23 项诊断与 Functions 测试、严格冲突检查、编译和预发布校验通过。模拟确认 3 个新域名命中 AI，通用 Meta 接口和新域名的子域保持隔离。提交 `75b3087` 已推送，[发布 #120](https://github.com/o-ocn/loon-rules/actions/runs/46064530583)的构建与 Cloudflare Pages 部署成功，GitHub Raw 下载内容与本地一致，自有域名公开 24 件文件回读通过。手机端刷新现有 `AI-Overseas` 后的命中待复核，恢复起点 `4b32845`。
 
 - **2026-11-24 豆瓣图片 DNS 试行**：手机开 Loon 时豆瓣图片直连但加载慢，关闭后恢复。电脑对 `img9.doubanio.com` 的 Cloudflare 和阿里 DNS 查询返回不同地址，阿里 `https://223.5.5.5/dns-query` 通过 HTTPS 实际返回有效 DNS 应答。按所有者授权，仅在既有国内 DNS 插件添加 `*.doubanio.com` 的阿里 DoH 映射，源文件与发布版一致。在线构建确认 19 套分流规则字节一致，豆瓣继续归入 `China-Direct`。本地 57 项规则、47 项通知与发布、23 项诊断与 Functions 测试及严格冲突检查、Wrangler 编译和预发布检查通过。提交 `517e31d` 已推送，[发布 #119](https://github.com/o-ocn/loon-rules/actions/runs/45424183737)的构建及 Cloudflare Pages 部署均成功，独立回读核对线上 24 个公开文件一致。该插件发布后，所有者在手机上实测反馈豆瓣图片加载明显变快，后续照常使用观察。恢复起点 `67c555c`，回退仅撤该项映射。

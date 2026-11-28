@@ -121,8 +121,8 @@ jobs:
 
       - name: Execute Telegram Notification Logic
         env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          NOTIFY_HUB_URL: ${{ secrets.NOTIFY_HUB_URL }}
+          NOTIFY_HUB_KEY: ${{ secrets.NOTIFY_HUB_KEY }}
           INPUT_ACTION_TYPE: ${{ github.event.inputs.action_type }}
           INPUT_DESCRIPTION: ${{ github.event.inputs.description }}
           WORKFLOW_NAME: ${{ github.event.workflow_run.name }}

@@ -254,6 +254,104 @@ def send_telegram_message(bot_token, chat_id, message_text):
 
     return False, f"FAILED_AFTER_RETRIES_{last_error_code}"
 
+
+def send_notifyhub_message(
+    notify_hub_url,
+    notify_hub_key,
+    title,
+    message_text,
+    level="error",
+    run_url="",
+    project="loon-rules",
+):
+    """
+    通过个人统一通知中心 NotifyHub (POST /api/v1/notify) 发送通知。
+    严格防泄漏红线：
+    1. 绝对不打印 notify_hub_key、完整 URL、API 响应正文或异常堆栈原文；
+    2. 发送前对文本进行已知密钥精确掩码；
+    3. 仅返回固定的错误类别枚举与状态码，严格校验 HTTP 200 与 json["ok"] == True。
+    """
+    if not notify_hub_url or not notify_hub_key:
+        print("[!] 错误: 未配置 NOTIFY_HUB_URL 或 NOTIFY_HUB_KEY (未接入/未发送)")
+        return False, "NOTIFYHUB_CREDENTIALS_MISSING"
+
+    safe_title = mask_sensitive_tokens(sanitize_text(title, 180), [notify_hub_key])
+    safe_message = mask_sensitive_tokens(message_text, [notify_hub_key])
+    endpoint = notify_hub_url.rstrip("/") + "/api/v1/notify"
+
+    payload = {
+        "project": project,
+        "level": level,
+        "title": safe_title or "Loon Rules 通知",
+        "message": safe_message,
+    }
+    clean_url = sanitize_text(run_url, 500)
+    if clean_url.startswith("http://") or clean_url.startswith("https://"):
+        payload["url"] = clean_url
+
+    encoded_data = json.dumps(payload).encode("utf-8")
+
+    last_error_code = "UNKNOWN"
+    for attempt in range(1, MAX_RETRY_ATTEMPTS + 1):
+        req = urllib.request.Request(
+            endpoint,
+            data=encoded_data,
+            headers={
+                "Authorization": f"Bearer {notify_hub_key}",
+                "Content-Type": "application/json",
+                "User-Agent": "Loon-Rules-Alerter/2.0",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT_SECONDS) as resp:
+                status_code = resp.status
+                resp_body = resp.read().decode("utf-8", errors="replace")
+                try:
+                    resp_json = json.loads(resp_body)
+                except Exception:
+                    resp_json = {}
+
+                if status_code == 200 and resp_json.get("ok") is True:
+                    print("[✓] NotifyHub 通知发送成功 (ok=true)")
+                    return True, "SUCCESS"
+                else:
+                    raw_code = resp_json.get("statusCode", status_code)
+                    err_code = raw_code if type(raw_code) is int and 100 <= raw_code <= 599 else "UNKNOWN"
+                    last_error_code = f"API_ERROR_{err_code}"
+                    print(f"[!] 尝试 {attempt}/{MAX_RETRY_ATTEMPTS} NotifyHub 响应异常 (状态码: {err_code})")
+                    time.sleep(attempt * 1.0)
+        except urllib.error.HTTPError as e:
+            last_error_code = f"HTTP_{e.code}"
+            print(f"[!] 尝试 {attempt}/{MAX_RETRY_ATTEMPTS} NotifyHub HTTP 状态码: {e.code}")
+            if e.code == 429:
+                wait_sec = 2
+                try:
+                    err_body = e.read()
+                    if isinstance(err_body, bytes):
+                        err_body = err_body.decode("utf-8", errors="replace")
+                    err_json = json.loads(err_body)
+                    retry_after_param = err_json.get("retryAfter")
+                    if retry_after_param is not None:
+                        wait_sec = parse_retry_after(retry_after_param)
+                except Exception:
+                    pass
+                if wait_sec < 0:
+                    print("[!] 429 速率限制等待时间超上限，终止重试。")
+                    return False, "RATE_LIMIT_EXCEEDED_MAX_WAIT"
+                time.sleep(wait_sec)
+            elif e.code in (400, 401, 403, 404):
+                # 客户端参数或鉴权明确失败，不盲目重试
+                return False, f"CLIENT_ERROR_HTTP_{e.code}"
+            else:
+                time.sleep(attempt * 1.0)
+        except Exception:
+            last_error_code = "NETWORK_TRANSPORT_ERROR"
+            print(f"[!] 尝试 {attempt}/{MAX_RETRY_ATTEMPTS} NotifyHub 网络传输异常")
+            time.sleep(attempt * 1.0)
+
+    return False, f"FAILED_AFTER_RETRIES_{last_error_code}"
+
 class AlertDeduplicator:
     """基于本地状态 JSON 文件的故障去重器"""
     def __init__(self, state_file_path):
@@ -361,6 +459,21 @@ def build_alert_message(event_type, context):
             f"• 链接: {run_url}"
         )
 
+def build_notifyhub_meta(event_type, context):
+    """根据事件类型确定 NotifyHub 的通知级别与简洁标题。"""
+    workflow_name = sanitize_text(context.get("workflow_name", "Unknown Workflow"), 100)
+    failed_step = sanitize_text(context.get("failed_step", ""), 80)
+    if event_type == "test":
+        return "info", "通知测试通道"
+    if event_type == "decision":
+        return "warning", "待办决策提醒"
+    if failed_step.startswith("Cloudflare Pages - "):
+        return "error", "网站部署异常"
+    if workflow_name == "Sync Upstream and Build Loon Rules":
+        return "error", "规则更新异常"
+    return "error", "工作流异常告警"
+
+
 def main():
     if not trusted_runtime_event():
         print("[*] Untrusted event ignored; no notification sent.")
@@ -378,6 +491,8 @@ def main():
     parser.add_argument("--suppression-hours", type=float, default=24.0)
     args = parser.parse_args()
 
+    notify_hub_url = os.environ.get("NOTIFY_HUB_URL", "").strip()
+    notify_hub_key = os.environ.get("NOTIFY_HUB_KEY", "").strip()
     bot_token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
@@ -432,8 +547,22 @@ def main():
     # 2. 构造安全纯文本消息
     message_text = build_alert_message(args.event_type, context)
 
-    # 3. 发送消息
-    success, reason = send_telegram_message(bot_token, chat_id, message_text)
+    # 3. 发送消息：优先通过 NotifyHub 统一通知中心；仅在未配置 NotifyHub 且提供旧 Bot 凭据时走兼容路径
+    if notify_hub_url or notify_hub_key:
+        level, title = build_notifyhub_meta(args.event_type, context)
+        success, reason = send_notifyhub_message(
+            notify_hub_url=notify_hub_url,
+            notify_hub_key=notify_hub_key,
+            title=title,
+            message_text=message_text,
+            level=level,
+            run_url=args.run_url,
+            project="loon-rules",
+        )
+    elif bot_token or chat_id:
+        success, reason = send_telegram_message(bot_token, chat_id, message_text)
+    else:
+        success, reason = send_telegram_message("", "", message_text)
     if not success:
         print(f"❌ 消息发送失败: {reason}")
         # 失败不更新已送达状态，且显式退出失败
