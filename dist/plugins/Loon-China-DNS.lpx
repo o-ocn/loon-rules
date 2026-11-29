@@ -3,7 +3,7 @@
 #!author = o-ocn
 #!homepage = https://github.com/o-ocn/loon-rules
 #!icon = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Speedtest.png
-#!date = 2026-11-24
+#!date = 2026-11-29
 
 [Host]
 # 顶级域名
@@ -56,6 +56,7 @@ lf3-static.bytednsdoc.com = server:https://223.5.5.5/dns-query
 *.qq.com = server:https://223.5.5.5/dns-query
 *.tencent.com = server:https://223.5.5.5/dns-query
 *.weixin.com = server:https://223.5.5.5/dns-query
+sgshort.wechat.com = server:https://223.5.5.5/dns-query
 *.qpic.cn = server:https://223.5.5.5/dns-query
 *.gtimg.com = server:https://223.5.5.5/dns-query
 

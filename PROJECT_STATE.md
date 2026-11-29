@@ -18,6 +18,8 @@
 
 ## 二、当前状态与基线定型
 
+- **2026-11-29 微信消息主机 DNS 试行**：手机记录中 `sgshort.wechat.com` 的微信请求已命中国内直连，规则匹配小于 1 毫秒，其中一条持续 12.2 秒、下载 0 B。所有者反馈在同一 Wi-Fi 下关闭 Loon 后，打开微信及发送消息明显恢复。电脑对照 Cloudflare 和阿里 DNS 得到不同的候选 IP，阿里加密 DNS 实测能解析该主机。仅在现有「国内大厂与区域 CDN 加密分流」插件精确增加 `sgshort.wechat.com` 的阿里 DoH 映射，同步源文件和发布版本，在线构建保持 19 个直连与代理规则集的产物版本一致。57 项规则、48 项通知与发布、23 项诊断与 Functions 测试和编译、冲突及发布前完整性检查通过。关闭 Loon 的对照说明现象与 Loon 开启时的网络路径有关，单项 DNS 调整的手机效果待验证。恢复起点 `4959a0d`，回退仅撤该映射。
+
 - **2026-11-28 异常通知通道迁移至 NotifyHub（不改规则/DNS/策略/发布产物）**：
   - **改动范围**：将 `.github/workflows/notify-exceptions.yml` 与 `scripts/notify_telegram.py` 从原独立机器人 `@Loon_Rules_Push_bot`（`TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID`）迁移至个人统一通知中心 **NotifyHub**（`POST /api/v1/notify`，`NOTIFY_HUB_URL` + `NOTIFY_HUB_KEY`，专属话题「Loon Rules」）；保留全部受信事件门禁、24h 按步骤细粒度去重、恢复静默清抑制、输入脱敏与凭据零回显红线，并保留 `send_telegram_message` 兼容层。
   - **凭据与清理**：已通过 GitHub Actions Secrets API 加密写入 `NOTIFY_HUB_URL` 与 `NOTIFY_HUB_KEY`，并移除旧 `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID`；代码与文档零明文凭据。旧独立 Bot `@Loon_Rules_Push_bot` 可由所有者随时在 `@BotFather` 删除。
