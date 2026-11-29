@@ -355,45 +355,88 @@ rulesets:
             shutil.rmtree(tmp_dir, ignore_errors=True)
 
     def test_11_idempotent_build_no_diff(self):
-        """Verify repeated build on unchanged sources results in zero modifications and preserves manifest."""
-        hashes_before = {}
-        for fname in self.lsr_files:
-            with open(os.path.join(DIST_DIR, fname), "rb") as f:
-                hashes_before[fname] = f.read()
-        manifest_path = os.path.join(DIAGNOSTICS_DIST_DIR, "manifest.json")
-        with open(manifest_path, "rb") as f:
-            manifest_before = f.read()
+        """Verify repeated build on deterministic fixture sources results in zero modifications and preserves manifest."""
+        test_tmp_root = os.path.join(os.path.dirname(DIST_DIR), ".test_tmp")
+        os.makedirs(test_tmp_root, exist_ok=True)
+        tmp_dir = tempfile.mkdtemp(prefix="loon_idempotent_", dir=test_tmp_root)
+        try:
+            t_dist = os.path.join(tmp_dir, "dist")
+            t_lock = os.path.join(tmp_dir, "upstream_lock.json")
+            t_src = os.path.join(tmp_dir, "sources.yml")
+            t_custom = os.path.join(tmp_dir, "custom.list")
+            with open(t_custom, "w", encoding="utf-8") as f:
+                f.write("DOMAIN-SUFFIX,fixture-local.example.com\nDOMAIN,api.fixture-local.example.com\n")
 
-        def controlled_urlopen(req, *args, **kwargs):
-            url = req.full_url if hasattr(req, "full_url") else str(req)
-            cache_file = build.get_upstream_cache_path(url)
-            if os.path.isfile(cache_file):
-                with open(cache_file, "rb") as f:
-                    content = f.read()
+            fixture_cfg = {
+                "metadata": {"max_shrink_ratio": 0.15},
+                "rulesets": {
+                    "FixtureAlpha": {
+                        "output": "FixtureAlpha.lsr",
+                        "local_custom": t_custom,
+                        "sources": [
+                            {
+                                "name": "FixtureUpstream",
+                                "url": "https://fixture.invalid/upstream.list",
+                                "min_rules": 3,
+                            }
+                        ],
+                    }
+                },
+            }
+            with open(t_src, "w", encoding="utf-8") as f:
+                yaml.safe_dump(fixture_cfg, f, allow_unicode=True)
+
+            fixture_upstream = (
+                b"# Deterministic In-Repo Fixture\n"
+                b"DOMAIN,one.fixture.example.org\n"
+                b"DOMAIN,two.fixture.example.org\n"
+                b"DOMAIN-SUFFIX,three.fixture.example.org\n"
+            )
+
+            def controlled_urlopen(req, *args, **kwargs):
                 mock_resp = MagicMock()
                 mock_resp.status = 200
-                mock_resp.read.return_value = content
+                mock_resp.read.return_value = fixture_upstream
                 mock_resp.__enter__.return_value = mock_resp
                 return mock_resp
-            # Robust fallback: synthesize response from locked baseline to prevent failure in stripped runners
-            mock_resp = MagicMock()
-            mock_resp.status = 200
-            mock_resp.read.return_value = b"# Controlled Offline Fixture\nDOMAIN,fallback.example.com\n" * 50
-            mock_resp.__enter__.return_value = mock_resp
-            return mock_resp
 
-        with patch("urllib.request.urlopen", side_effect=controlled_urlopen):
-            res = build.build_rulesets()
-        self.assertEqual(res.get("updated_count"), 0)
-        self.assertTrue(res.get("is_zero_change"))
+            with patch("urllib.request.urlopen", side_effect=controlled_urlopen), \
+                 patch.object(build, "UPSTREAM_CACHE_DIR", os.path.join(tmp_dir, "cache")), \
+                 patch.object(build, "DIST_DIAGNOSTICS_DIR", os.path.join(t_dist, "diagnostics")):
+                # 首次构建生成固定基线
+                first = build.build_rulesets(
+                    sources_file=t_src,
+                    dist_dir=t_dist,
+                    lock_file=t_lock,
+                    allow_new_baseline=True,
+                )
+                self.assertEqual(first.get("updated_count"), 1)
 
-        for fname in self.lsr_files:
-            with open(os.path.join(DIST_DIR, fname), "rb") as f:
-                hash_after = f.read()
-            self.assertEqual(hashes_before[fname], hash_after, f"Idempotence violation: {fname} changed!")
-        with open(manifest_path, "rb") as f:
-            manifest_after = f.read()
-        self.assertEqual(manifest_before, manifest_after, "Idempotence violation: manifest.json changed on zero changes!")
+                lsr_path = os.path.join(t_dist, "FixtureAlpha.lsr")
+                manifest_path = os.path.join(t_dist, "diagnostics", "manifest.json")
+                with open(lsr_path, "rb") as f:
+                    lsr_before = f.read()
+                with open(manifest_path, "rb") as f:
+                    manifest_before = f.read()
+
+                # 相同固定样本重复构建，必须零差异且不改动 manifest.json
+                second = build.build_rulesets(
+                    sources_file=t_src,
+                    dist_dir=t_dist,
+                    lock_file=t_lock,
+                    allow_new_baseline=False,
+                )
+                self.assertEqual(second.get("updated_count"), 0)
+                self.assertTrue(second.get("is_zero_change"))
+
+                with open(lsr_path, "rb") as f:
+                    lsr_after = f.read()
+                with open(manifest_path, "rb") as f:
+                    manifest_after = f.read()
+                self.assertEqual(lsr_before, lsr_after, "Idempotence violation: FixtureAlpha.lsr changed!")
+                self.assertEqual(manifest_before, manifest_after, "Idempotence violation: manifest.json changed on zero changes!")
+        finally:
+            shutil.rmtree(tmp_dir, ignore_errors=True)
 
     def test_12_diagnostics_manifest_and_plugin_validity(self):
         """Verify diagnostic manifest and plugin files are generated and valid."""

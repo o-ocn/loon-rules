@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class PublicationTests(unittest.TestCase):
     def setUp(self):
         (ROOT / '.test_tmp').mkdir(exist_ok=True)
-        self.temp = tempfile.TemporaryDirectory(dir=ROOT / '.test_tmp')
+        self.temp = tempfile.TemporaryDirectory(dir=ROOT / '.test_tmp', ignore_cleanup_errors=True)
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.remote = self.root / 'remote.git'
