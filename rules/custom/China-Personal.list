@@ -5,6 +5,7 @@
 
 # 1. 出行服务 (Travel)
 DOMAIN-SUFFIX,umetrip.com
+DOMAIN-SUFFIX,umetrip.com.cn
 DOMAIN-SUFFIX,didichuxing.com
 DOMAIN-SUFFIX,hellobike.com
 # Phase 1.5 T5 航旅出行补充
@@ -50,6 +51,10 @@ DOMAIN-SUFFIX,tb.cn
 # 4. 办公与生产力协同 (Productivity)
 DOMAIN-SUFFIX,wps.cn
 DOMAIN-SUFFIX,dingtalk.com
+# 飞书云文档及其静态资源
+DOMAIN-SUFFIX,feishu.cn
+DOMAIN-SUFFIX,larkoffice.com
+DOMAIN-SUFFIX,feishucdn.com
 # Phase 1.5 T5 招聘与搜索服务
 DOMAIN-SUFFIX,zhipin.com
 DOMAIN-SUFFIX,quark.cn

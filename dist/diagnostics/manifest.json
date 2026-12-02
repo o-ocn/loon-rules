@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
-  "build_timestamp": "2026-11-27T20:32:47.045671+00:00",
-  "content_revision": "c0daa59bce83",
-  "package_sha256": "c0daa59bce835a94a7b2e22f0d445bb013a4b871528e29a3e332b5b2657c1282",
+  "build_timestamp": "2026-12-02T07:36:36.508591+00:00",
+  "content_revision": "9d88c3d65855",
+  "package_sha256": "9d88c3d658553d988440c01e585b43f438e8b8dc0d2c703abe19c2cf06837b29",
   "repository": "https://github.com/o-ocn/loon-rules",
   "primary_base": "https://raw.githubusercontent.com/o-ocn/loon-rules/main/dist",
   "backup_base": "https://fastly.jsdelivr.net/gh/o-ocn/loon-rules@main/dist",
@@ -104,9 +104,9 @@
       "description": "Apple baseline services (iCloud, CloudKit, App Store, Apple ID, HomeKit, Apple Music, SystemOTA)"
     },
     "China-Direct.lsr": {
-      "total_rules": 3239,
-      "revision": "5f61732c7ea5",
-      "sha256": "5f61732c7ea5fa6afc26dbc90d11ad758a71530e2d043fc5b5c84ad69e04c1c9",
+      "total_rules": 3243,
+      "revision": "02a33f48818b",
+      "sha256": "02a33f48818bf1b46ed1d78cc94d26b73adca55b372d125a4ca3b710807fdf6e",
       "description": "Mainland China daily apps (WeChat, Taobao, JD, Xianyu, Douyin, Bilibili)"
     },
     "Lan.lsr": {

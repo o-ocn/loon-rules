@@ -1,8 +1,8 @@
 # NAME: China-Direct
 # DESCRIPTION: Mainland China daily apps (WeChat, Taobao, JD, Xianyu, Douyin, Bilibili)
 # AUTHOR: o-ocn
-# REVISION: 5f61732c7ea5
-# TOTAL: 3239
+# REVISION: 02a33f48818b
+# TOTAL: 3243
 # ==============================================================================
 DOMAIN-SUFFIX,qq.com
 DOMAIN-SUFFIX,tencent.com
@@ -90,6 +90,7 @@ DOMAIN-SUFFIX,cmpassport.com
 DOMAIN-SUFFIX,10010.com
 DOMAIN-SUFFIX,cctvpic.com
 DOMAIN-SUFFIX,umetrip.com
+DOMAIN-SUFFIX,umetrip.com.cn
 DOMAIN-SUFFIX,didichuxing.com
 DOMAIN-SUFFIX,hellobike.com
 DOMAIN-SUFFIX,ctrip.com
@@ -125,6 +126,9 @@ DOMAIN-SUFFIX,hemaos.com
 DOMAIN-SUFFIX,tb.cn
 DOMAIN-SUFFIX,wps.cn
 DOMAIN-SUFFIX,dingtalk.com
+DOMAIN-SUFFIX,feishu.cn
+DOMAIN-SUFFIX,larkoffice.com
+DOMAIN-SUFFIX,feishucdn.com
 DOMAIN-SUFFIX,zhipin.com
 DOMAIN-SUFFIX,quark.cn
 DOMAIN-SUFFIX,122.gov.cn

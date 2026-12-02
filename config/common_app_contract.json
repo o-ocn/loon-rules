@@ -64,11 +64,32 @@
         {
           "host": "www.qq.com",
           "ruleset": "China-Direct.lsr"
+        },
+        {
+          "host": "im.qq.com",
+          "ruleset": "China-Direct.lsr"
+        },
+        {
+          "host": "ssl.ptlogin2.qq.com",
+          "ruleset": "China-Direct.lsr"
+        },
+        {
+          "host": "qzone.qq.com",
+          "ruleset": "China-Direct.lsr"
+        },
+        {
+          "host": "q1.qlogo.cn",
+          "ruleset": "China-Direct.lsr"
+        },
+        {
+          "host": "gchat.qpic.cn",
+          "ruleset": "China-Direct.lsr"
         }
       ],
       "reference_candidates": [],
       "sources": [
-        "https://www.qq.com/"
+        "https://www.qq.com/",
+        "https://im.qq.com/"
       ],
       "boundary": "qq.com覆盖精确接口；gtimg.cn配套资源不能由gtimg.com包含"
     },
@@ -788,13 +809,23 @@
         {
           "host": "www.umetrip.com",
           "ruleset": "China-Direct.lsr"
+        },
+        {
+          "host": "www.umetrip.com.cn",
+          "ruleset": "China-Direct.lsr"
+        },
+        {
+          "host": "static.umetrip.com",
+          "ruleset": "China-Direct.lsr"
         }
       ],
       "reference_candidates": [],
       "sources": [
-        "https://www.umetrip.com/"
+        "https://www.umetrip.com/",
+        "https://www.umetrip.com.cn/company",
+        "https://static.umetrip.com/app/outDownload/app.html"
       ],
-      "boundary": "个人主域已发布；上游669目录无同名专用包，API/CDN边界继续查"
+      "boundary": "覆盖航旅纵横自有官网和下载资源域；第三方 SDK 与手机故障请求仍需实测。"
     },
     {
       "id": "service-023",
@@ -2407,6 +2438,44 @@
         "https://apps.apple.com/cn/app/id818237113"
       ],
       "boundary": "中国服务samsclub.cn已准入；海外samsclub.com不扩展；手机未验收"
+    },
+    {
+      "id": "service-091",
+      "name": "飞书云文档",
+      "category": "办公",
+      "samples": [
+        {
+          "host": "www.feishu.cn",
+          "ruleset": "China-Direct.lsr"
+        },
+        {
+          "host": "accounts.feishu.cn",
+          "ruleset": "China-Direct.lsr"
+        },
+        {
+          "host": "www.larkoffice.com",
+          "ruleset": "China-Direct.lsr"
+        },
+        {
+          "host": "open.larkoffice.com",
+          "ruleset": "China-Direct.lsr"
+        },
+        {
+          "host": "sf3-cn.feishucdn.com",
+          "ruleset": "China-Direct.lsr"
+        },
+        {
+          "host": "lf-scm-cn.feishucdn.com",
+          "ruleset": "China-Direct.lsr"
+        }
+      ],
+      "reference_candidates": [],
+      "sources": [
+        "https://www.larkoffice.com/",
+        "https://open.larkoffice.com/",
+        "https://aily.feishu.cn/hc/o50kuhhk_70i36t1s"
+      ],
+      "boundary": "覆盖国内飞书文档与其公开资源；国际版 Larksuite 的域名仍按现有分流。"
     }
   ]
 }

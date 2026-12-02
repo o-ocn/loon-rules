@@ -3,7 +3,7 @@
 #!author = o-ocn
 #!homepage = https://github.com/o-ocn/loon-rules
 #!icon = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Speedtest.png
-#!date = 2026-11-29
+#!date = 2026-12-02
 
 [Host]
 # 顶级域名
@@ -60,6 +60,10 @@ sgshort.wechat.com = server:https://223.5.5.5/dns-query
 *.qpic.cn = server:https://223.5.5.5/dns-query
 *.gtimg.com = server:https://223.5.5.5/dns-query
 
+# 飞书云文档及静态资源
+*.larkoffice.com = server:https://223.5.5.5/dns-query
+*.feishucdn.com = server:https://223.5.5.5/dns-query
+
 # 国内视听 / 天气 (彩云天气、和风天气、华数TV)
 *.caiyunapp.com = server:https://223.5.5.5/dns-query
 *.qweather.com = server:https://223.5.5.5/dns-query
@@ -107,6 +111,7 @@ music.126.net = server:https://223.5.5.5/dns-query
 *.cebbank.com = server:https://223.5.5.5/dns-query
 
 # 高频生活、航旅出行与通信服务补充 (Phase 1.5 T5 审定名单)
+*.umetrip.com = server:https://223.5.5.5/dns-query
 *.ctrip.com = server:https://223.5.5.5/dns-query
 *.c-ctrip.com = server:https://223.5.5.5/dns-query
 *.qunar.com = server:https://223.5.5.5/dns-query
