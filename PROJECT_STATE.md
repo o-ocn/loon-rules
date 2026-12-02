@@ -18,7 +18,7 @@
 
 ## 二、当前状态与基线定型
 
-- **2026-12-02 飞书文档与航旅纵横分流及 DNS 优化**：所有者反馈开启 Loon 时两款应用打开慢，关闭后恢复。飞书官方文档示例与公开页面证实 `feishu.cn`、`larkoffice.com`、`feishucdn.com` 是国内文档入口及资源域；航旅纵横官网与下载资源分别使用 `umetrip.com.cn` 和 `umetrip.com`。补入前者 3 个飞书域名及 `umetrip.com.cn`，国内直连集 3,239→3,243 条；为 `*.larkoffice.com`、`*.feishucdn.com`、`*.umetrip.com` 补配现有阿里加密 DNS，.cn 延用现有映射。线上阿里端点对 5 个公开样本返回有效响应。QQ 登录、空间、头像、图床和静态资源抽样均已命中国内直连，补充回归样本；国际版 Larksuite 与 Trip.com 的分流边界已核对。线上来源构建得到 `9d88c3d65855`，57 项规则、48 项通知与发布、23 项诊断与 Functions 测试，冲突检查、编译及预发布完整性检查通过。手机端效果待复测。恢复起点 `2e1397f`，回退仅撤本批规则与 DNS 映射。
+- **2026-12-02 飞书文档与航旅纵横分流及 DNS 优化**：所有者反馈开启 Loon 时两款应用打开慢，关闭后恢复。飞书官方文档示例与公开页面证实 `feishu.cn`、`larkoffice.com`、`feishucdn.com` 是国内文档入口及资源域；航旅纵横官网与下载资源分别使用 `umetrip.com.cn` 和 `umetrip.com`。补入前者 3 个飞书域名及 `umetrip.com.cn`，国内直连集 3,239→3,243 条；为 `*.larkoffice.com`、`*.feishucdn.com`、`*.umetrip.com` 补配现有阿里加密 DNS，.cn 沿用现有映射。线上阿里端点对 5 个公开样本返回有效响应。QQ 登录、空间、头像、图床和静态资源抽样均已命中国内直连，补充回归样本；国际版 Larksuite 与 Trip.com 的分流边界已核对。线上来源构建得到 `9d88c3d65855`，57 项规则、48 项通知与发布、23 项诊断与 Functions 测试，冲突检查、编译及预发布完整性检查通过。提交 `97afadd` 已推送，[发布 #125](https://github.com/o-ocn/loon-rules/actions/runs/46834316880)构建和 Cloudflare Pages 部署成功，GitHub Raw 的直连和插件文件一致，自有域名 24 件公开文件回读通过。手机端效果待复测。恢复起点 `2e1397f`，回退仅撤本批规则与 DNS 映射。
 
 - **2026-11-29 微信消息主机 DNS 试行**：手机记录中 `sgshort.wechat.com` 的微信请求已命中国内直连，规则匹配小于 1 毫秒，其中一条持续 12.2 秒、下载 0 B。所有者反馈在同一 Wi-Fi 下关闭 Loon 后，打开微信及发送消息明显恢复。电脑对照 Cloudflare 和阿里 DNS 得到不同的候选 IP，阿里加密 DNS 实测能解析该主机。仅在现有「国内大厂与区域 CDN 加密分流」插件精确增加 `sgshort.wechat.com` 的阿里 DoH 映射，同步源文件和发布版本，在线构建保持 19 个直连与代理规则集的产物版本一致。57 项规则、48 项通知与发布、23 项诊断与 Functions 测试和编译、冲突及发布前完整性检查通过。关闭 Loon 的对照说明现象与 Loon 开启时的网络路径有关，单项 DNS 调整的手机效果待验证。提交 `9418022` 已推送，[正式发布](https://github.com/o-ocn/loon-rules/actions/runs/46275351403)构建与 Cloudflare Pages 部署成功，GitHub Raw 已包含新映射，自有域名 24 个公开文件回读与本地一致。手机刷新现有插件后复测，恢复起点 `4959a0d`，回退仅撤该映射。
 
@@ -41,7 +41,7 @@
   - **本地验证**：真实 `audit_pipeline.py` 双跑实测 `summary=106,782 B`（完整报告 `67,977,462 B`），第二次清工作区重跑 `json/md/state` 三文件 SHA-256 100% 相同；37 项通知/健康/发布/评分单测、`check_conflicts.py --strict`、23 项诊断/Functions 测试与 `verify_mirrors.py --pre-release` 全部通过。远端工作流运行结果以本次推送后的实际 Actions 记录为准。
 
 - **阶段收束（2026-10-28）**：本阶段构建/发布修复、精确DNS试行及Apple分类补漏已完成工程验收，转入生产稳定与日常观察；保留现有定时同步和正常成功静默机制，不新增功能或扩大候选范围。手机体验与硬件推流未验项继续保留，不将阶段结束写成全部体验问题已解决。
-- **当前生产快照**：`main`，19 个策略中立规则集，共 24,264 条，内容版本 `c0daa59bce83`。发布提交 `75b3087391441698b991ff3b7edf117243cb36f2`，[CI #120](https://github.com/o-ocn/loon-rules/actions/runs/46064530583)成功，线上 24 件文件与发布产物一致。动态数量以 `dist/diagnostics/manifest.json` 为准。
+- **当前生产快照**：`main`，19 个策略中立规则集，共 24,268 条，内容版本 `9d88c3d65855`。发布提交 `97afaddb438cf929f8815df36769140da58d7f8a`，[CI #125](https://github.com/o-ocn/loon-rules/actions/runs/46834316880)成功，线上 24 件文件与发布产物一致。动态数量以 `dist/diagnostics/manifest.json` 为准。
 - **收尾资产边界**：正式成果、原始附件、来源快照、验证日志/回执和恢复包继续保留；本轮文档保存与远端同步验收后，仅清理已闭环的临时编译检查文件及一次性执行辅助件。未决问题材料不清理，实际清单、哈希及保留资产核验结果见本机本阶段证据目录的收尾回执。
 
 * **2026-10-28 init-p01md.apple.com 精确分类补漏：已发布，远端验收通过，手机收益未验**：
@@ -226,7 +226,7 @@
 | **`Apple-Media.lsr`** | 18 | Apple TV+, Apple News, Fitness+ 锁区媒体 | 100% 策略中立 |
 | **`AI-China-Direct.lsr`** | 19 | DeepSeek、Kimi、通义千问、豆包等国内大模型 | 100% 策略中立 |
 | **`Apple-Direct.lsr`** | 175 | iCloud, CloudKit, App Store, Apple ID, 定位, 天气, OTA 目录 (含 ADOS), MapKit 地图瓦片 (apple-mapkit.com) | 100% 策略中立 |
-| **`China-Direct.lsr`** | 3,239 | 国内服务与自有CDN、银行支付、政务出行、China-Personal 109条、已审定China-Baseline静态基线层2,599条（净增+2,559条）；暂缓已识别共享基础设施、出海服务与歧义家族；覆盖非穷举 | 100% 策略中立 |
+| **`China-Direct.lsr`** | 3,243 | 国内服务与自有CDN、银行支付、政务出行、China-Personal 113条、已审定China-Baseline静态基线层2,599条（净增+2,559条）；暂缓已识别共享基础设施、出海服务与歧义家族；覆盖非穷举 | 100% 策略中立 |
 | **`Lan.lsr`** | 9 | RFC 局域网与保留网段直连旁路（排在 GeoIP 之前） | 100% 策略中立 |
 | **`China-GeoIP.lsr`** | 19,598 | 中国大陆 IP-CIDR 兜底防线（引入 ChinaIPs IPv4/IPv6；本轮验收快照，动态值以manifest为准） | 100% 策略中立 |
 
