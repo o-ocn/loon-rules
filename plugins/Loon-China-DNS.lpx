@@ -94,6 +94,8 @@ music.126.net = server:https://223.5.5.5/dns-query
 *.music.126.net = server:https://223.5.5.5/dns-query
 *.baidu.com = server:https://223.5.5.5/dns-query
 *.baidupcs.com = server:https://223.5.5.5/dns-query
+# 百度网盘帮助页静态资源
+nd-static.bdstatic.com = server:https://223.5.5.5/dns-query
 
 # 金融与银行服务 (招行、银联/云闪付、建行、农行、交行、邮储、平安、中信、光大)
 *.cmbchina.com = server:https://223.5.5.5/dns-query
@@ -131,6 +133,7 @@ music.126.net = server:https://223.5.5.5/dns-query
 *.weibo.com = server:https://223.5.5.5/dns-query
 *.weibocdn.com = server:https://223.5.5.5/dns-query
 *.chinamobile.com = server:https://223.5.5.5/dns-query
+*.10010.com = server:https://223.5.5.5/dns-query
 *.139.com = server:https://223.5.5.5/dns-query
 
 # Targeted DNS companion for vegslb.com; paired trial (2026-10-04)

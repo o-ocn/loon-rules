@@ -2207,6 +2207,14 @@ https://raw.githubusercontent.com/.../dist/Apple-Push.lsr, policy=DIRECT, tag=Ap
             self.assertTrue(len(matches) > 0, f"Expected match for {target}, got none")
             self.assertEqual(matches[0]["ruleset"], expected_ruleset, f"Expected {target} to hit {expected_ruleset}")
 
+        import check_conflicts
+
+        dns_entries = {entry["left"]: entry["right"]
+                       for entry in check_conflicts.load_dns_plugin_entries()}
+        for pattern in ("*.10010.com", "nd-static.bdstatic.com"):
+            self.assertEqual(dns_entries[pattern], "server:https://223.5.5.5/dns-query")
+        self.assertNotIn("*.bdstatic.com", dns_entries)
+
         # 2. Negative boundaries
         negatives = [
             ("steampowered.com", ["China-Direct.lsr", "Apple-Direct.lsr"]),

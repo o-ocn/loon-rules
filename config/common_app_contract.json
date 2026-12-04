@@ -294,7 +294,8 @@
         "staticsns.cdn.bcebos.com"
       ],
       "sources": [
-        "https://pan.baidu.com/"
+        "https://pan.baidu.com/",
+        "https://wangpan.baidu.com/disk/help"
       ],
       "boundary": "百度公有云bcebos.com不整域放行；Terabox独立排除"
     },
@@ -1087,13 +1088,39 @@
           "ruleset": "China-Direct.lsr"
         },
         {
+          "host": "image.shop.10010.com",
+          "ruleset": "China-Direct.lsr"
+        },
+        {
+          "host": "img.client.10010.com",
+          "ruleset": "China-Direct.lsr"
+        },
+        {
+          "host": "m.10010.com",
+          "ruleset": "China-Direct.lsr"
+        },
+        {
+          "host": "m.client.10010.com",
+          "ruleset": "China-Direct.lsr"
+        },
+        {
+          "host": "m1.img.10010.com",
+          "ruleset": "China-Direct.lsr"
+        },
+        {
+          "host": "upay.10010.com",
+          "ruleset": "China-Direct.lsr"
+        },
+        {
           "host": "www.10010.com",
           "ruleset": "China-Direct.lsr"
         }
       ],
       "reference_candidates": [],
       "sources": [
-        "https://www.10010.com/"
+        "https://www.10010.com/",
+        "https://img.client.10010.com/stprototype/stAPPxy/indexUser.html",
+        "https://upay.10010.com/upayWeb/home/"
       ],
       "boundary": "集团参考33条域名有其他业务；手机一键登录需窄接口验证"
     },
@@ -2481,6 +2508,46 @@
         "https://aily.feishu.cn/hc/o50kuhhk_70i36t1s"
       ],
       "boundary": "覆盖国内飞书文档与其公开资源；国际版 Larksuite 的域名仍按现有分流。"
+    },
+    {
+      "id": "service-092",
+      "name": "网易云音乐",
+      "category": "音视频",
+      "samples": [
+        {
+          "host": "interface.music.163.com",
+          "ruleset": "China-Direct.lsr"
+        },
+        {
+          "host": "interface3.music.163.com",
+          "ruleset": "China-Direct.lsr"
+        },
+        {
+          "host": "m10.music.126.net",
+          "ruleset": "China-Direct.lsr"
+        },
+        {
+          "host": "m8.music.126.net",
+          "ruleset": "China-Direct.lsr"
+        },
+        {
+          "host": "music.163.com",
+          "ruleset": "China-Direct.lsr"
+        },
+        {
+          "host": "p1.music.126.net",
+          "ruleset": "China-Direct.lsr"
+        },
+        {
+          "host": "p3.music.126.net",
+          "ruleset": "China-Direct.lsr"
+        }
+      ],
+      "reference_candidates": [],
+      "sources": [
+        "https://music.163.com/"
+      ],
+      "boundary": "覆盖网易云音乐接口与音频、封面，限定在音乐域名。"
     }
   ]
 }
