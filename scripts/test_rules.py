@@ -3004,7 +3004,7 @@ https://raw.githubusercontent.com/.../dist/Apple-Push.lsr, policy=DIRECT, tag=Ap
                                      f"Line {line_no} violates strategy neutrality by specifying extra policy/argument: '{line}'")
 
     def test_55_china_dns_media_subdomains_and_negative_boundaries(self):
-        """Verify 7 reviewed ByteDance/news media DoH patterns in Loon-China-DNS.lpx, source/dist parity, pattern matching, overseas/Apple isolation, and mutant boundary rejection."""
+        """Verify reviewed ByteDance/news media DoH patterns in Loon-China-DNS.lpx, source/dist parity, pattern matching, overseas/Apple isolation, and mutant boundary rejection."""
         import check_conflicts
         plugin_src_path = os.path.join(BASE_DIR, "plugins", "Loon-China-DNS.lpx")
         plugin_dist_path = os.path.join(DIST_DIR, "plugins", "Loon-China-DNS.lpx")
@@ -3021,18 +3021,19 @@ https://raw.githubusercontent.com/.../dist/Apple-Push.lsr, policy=DIRECT, tag=Ap
         entries = check_conflicts.load_dns_plugin_entries(plugin_src_path)
         self.assertEqual(len(entries), len({e["left"] for e in entries}), "DNS mappings must not repeat a Host pattern")
 
-        # 2. 7 项新媒体分发模式存在性与目标 DoH 强检
-        expected_7_patterns = [
+        # 2. 检查媒体分发模式及其 DoH 服务器
+        expected_media_patterns = [
             "*.douyinpic.com",
             "*.douyinstatic.com",
             "*.douyinvod.com",
+            "*.idouyinvod.com",
             "*.douyinliving.com",
             "*.toutiaoimg.com",
             "*.toutiaovod.com",
             "*.pstatp.com",
         ]
         hosts_map = {e["left"]: e["right"] for e in entries}
-        for pattern in expected_7_patterns:
+        for pattern in expected_media_patterns:
             self.assertIn(pattern, hosts_map, f"Missing pattern {pattern} in Loon-China-DNS.lpx")
             self.assertEqual(hosts_map[pattern], "server:https://223.5.5.5/dns-query",
                              f"Pattern {pattern} must point to Ali DoH, got {hosts_map[pattern]}")
@@ -3043,6 +3044,8 @@ https://raw.githubusercontent.com/.../dist/Apple-Push.lsr, policy=DIRECT, tag=Ap
             ("p1.douyinpic.com", "*.douyinpic.com"),
             ("sf1-cdn-tos.douyinstatic.com", "*.douyinstatic.com"),
             ("v1-cold.douyinvod.com", "*.douyinvod.com"),
+            ("v3.idouyinvod.com", "*.idouyinvod.com"),
+            ("sample.free-lbv3.idouyinvod.com", "*.idouyinvod.com"),
             ("pull-flv-l3.douyinliving.com", "*.douyinliving.com"),
             ("p3-tt.toutiaoimg.com", "*.toutiaoimg.com"),
             ("v3.toutiaovod.com", "*.toutiaovod.com"),
@@ -3052,7 +3055,7 @@ https://raw.githubusercontent.com/.../dist/Apple-Push.lsr, policy=DIRECT, tag=Ap
             matched = [p for p in plugin_hosts if p.startswith("*.") and (host.endswith(p[1:]) or host == p[2:])]
             self.assertIn(pattern, matched, f"Host {host} failed to match expected pattern {pattern}")
 
-        # 4. 负向隔离：海外服务、Apple 专属域及共享域严禁命中这 7 类模式
+        # 4. 负向隔离：海外服务、Apple 专属域及共享域严禁命中这些模式
         isolated_targets = [
             "google.com",
             "twitter.com",
@@ -3064,7 +3067,7 @@ https://raw.githubusercontent.com/.../dist/Apple-Push.lsr, policy=DIRECT, tag=Ap
             "icloud.com",
         ]
         for target in isolated_targets:
-            for p in expected_7_patterns:
+            for p in expected_media_patterns:
                 matched_suffix = target.endswith(p[1:]) or target == p[2:]
                 self.assertFalse(matched_suffix, f"Target {target} illegally matched newly added pattern {p}")
 

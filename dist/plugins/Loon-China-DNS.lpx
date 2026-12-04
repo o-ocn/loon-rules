@@ -192,3 +192,6 @@ amp-api-search-edge.apps.apple.com = server:https://223.5.5.5/dns-query
 *.toutiaoimg.com = server:https://223.5.5.5/dns-query
 *.toutiaovod.com = server:https://223.5.5.5/dns-query
 *.pstatp.com = server:https://223.5.5.5/dns-query
+
+# 抖音备用视频分发，已归入国内直连
+*.idouyinvod.com = server:https://223.5.5.5/dns-query
