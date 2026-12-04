@@ -2210,6 +2210,7 @@ https://raw.githubusercontent.com/.../dist/Apple-Push.lsr, policy=DIRECT, tag=Ap
         # 2. Negative boundaries
         negatives = [
             ("steampowered.com", ["China-Direct.lsr", "Apple-Direct.lsr"]),
+            ("probe.imgheybox.max-c.com", ["China-Direct.lsr"]),
             ("tiktok.com", ["China-Direct.lsr", "Apple-Direct.lsr"]),
             ("tv.apple.com", ["China-Direct.lsr", "Apple-Direct.lsr"]),
             ("bcebos.com", ["China-Direct.lsr", "Apple-Direct.lsr"]),

@@ -779,6 +779,10 @@
           "ruleset": "China-Direct.lsr"
         },
         {
+          "host": "imgheybox.max-c.com",
+          "ruleset": "China-Direct.lsr"
+        },
+        {
           "host": "static.max-c.com",
           "ruleset": "China-Direct.lsr"
         },
@@ -793,9 +797,10 @@
       ],
       "reference_candidates": [],
       "sources": [
-        "https://www.xiaoheihe.cn/"
+        "https://www.xiaoheihe.cn/",
+        "https://imgheybox.max-c.com/bbs/2026/08/16/2b6b682c33f1b190b2b1cc1cd916b29d.jpeg"
       ],
-      "boundary": "小黑盒自有社区/API xiaoheihe.cn已准入；Steam独立主机继续Gaming；localfont仅精确试行，双DNS NXDOMAIN，不证明字体恢复。"
+      "boundary": "小黑盒自有社区/API xiaoheihe.cn已准入，帖子图片 imgheybox.max-c.com 使用精确规则；Steam独立主机继续Gaming；localfont仅精确试行，双DNS NXDOMAIN，不证明字体恢复。"
     },
     {
       "id": "service-022",

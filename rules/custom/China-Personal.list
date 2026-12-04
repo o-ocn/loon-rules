@@ -130,6 +130,10 @@ DOMAIN,srh.bankofchina.com
 
 # 11. 2026-10-07 补充专项 (小黑盒、TRTC、山姆)
 DOMAIN-SUFFIX,xiaoheihe.cn
+# Target: 小黑盒社区帖子图片
+# Source: https://imgheybox.max-c.com/bbs/2026/08/16/2b6b682c33f1b190b2b1cc1cd916b29d.jpeg
+# Reason: 帖子图片地址缺少单独的直连规则，两种 DNS 返回不同的 CDN 地址
+DOMAIN,imgheybox.max-c.com
 DOMAIN,com.max.xiaoheihe.localfont
 DOMAIN,mlvbdc.live.tlivesource.com
 DOMAIN-SUFFIX,samsclub.cn
