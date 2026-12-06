@@ -3,6 +3,8 @@ import argparse
 from datetime import datetime, timezone
 from pathlib import Path
 import subprocess
+import sys
+from time import sleep
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,11 +20,38 @@ def git(repo, *arguments):
     ).strip()
 
 
+def fetch_main(repo):
+    command = ['git', 'fetch', '--no-tags', 'origin', 'refs/heads/main']
+    connection_errors = (
+        'failed to connect to ', 'could not resolve host:', 'connection timed out',
+        'operation timed out', 'connection reset by peer',
+    )
+    for delay in (5, 10, None):
+        try:
+            result = subprocess.run(
+                command, cwd=repo, stderr=subprocess.PIPE, text=True, encoding='utf-8',
+                errors='replace', check=True, timeout=60,
+            )
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+            if isinstance(error, subprocess.CalledProcessError):
+                detail = error.stderr or ''
+                print(detail, end='', file=sys.stderr)
+                if not any(reason in detail.lower() for reason in connection_errors):
+                    raise
+            if delay is None:
+                raise
+            print(f'::warning::Network error checking GitHub main. Retrying in {delay}s.', flush=True)
+            sleep(delay)
+        else:
+            print(result.stderr, end='', file=sys.stderr)
+            return
+
+
 def publish(repo=ROOT, *, kind):
     """Never rebase verified output onto source code that was not tested."""
     paths = SCOPES[kind]
     base = git(repo, 'rev-parse', 'HEAD')
-    git(repo, 'fetch', '--no-tags', 'origin', 'refs/heads/main')
+    fetch_main(repo)
     current = git(repo, 'rev-parse', 'FETCH_HEAD')
     if current != base:
         raise RuntimeError(
@@ -68,7 +97,7 @@ def main():
     args = parser.parse_args()
     try:
         publish(kind=args.kind)
-    except (RuntimeError, subprocess.CalledProcessError) as error:
+    except (RuntimeError, subprocess.SubprocessError) as error:
         print(f'::error::Generated publication failed: {error}')
         raise SystemExit(1) from error
 

@@ -158,6 +158,48 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual(self.command(self.remote, 'tag'), '')
 
 
+class FetchMainTests(unittest.TestCase):
+    command = ['git', 'fetch', '--no-tags', 'origin', 'refs/heads/main']
+
+    def run_fetch(self, *outcomes):
+        with patch.object(publication.subprocess, 'run', side_effect=outcomes) as run, \
+             patch.object(publication, 'sleep') as wait, \
+             contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            try:
+                publication.fetch_main(ROOT)
+            except subprocess.SubprocessError as exc:
+                return run, wait, exc
+            return run, wait, None
+
+    def test_transient_github_connection_error_retries(self):
+        failure = subprocess.CalledProcessError(
+            128, self.command, stderr='fatal: Failed to connect to github.com port 443',
+        )
+        success = subprocess.CompletedProcess(self.command, 0, stderr='')
+        run, wait, error = self.run_fetch(failure, success)
+        self.assertIsNone(error)
+        self.assertEqual(run.call_count, 2)
+        self.assertEqual(run.call_args.args[0], self.command)
+        self.assertEqual(run.call_args.kwargs['timeout'], 60)
+        wait.assert_called_once_with(5)
+
+    def test_authentication_failure_does_not_retry(self):
+        failure = subprocess.CalledProcessError(
+            128, self.command, stderr='fatal: Authentication failed',
+        )
+        run, wait, error = self.run_fetch(failure)
+        self.assertIs(error, failure)
+        self.assertEqual(run.call_count, 1)
+        wait.assert_not_called()
+
+    def test_persistent_fetch_timeout_fails_after_three_attempts(self):
+        timeout = subprocess.TimeoutExpired(self.command, 60)
+        run, wait, error = self.run_fetch(timeout, timeout, timeout)
+        self.assertIs(error, timeout)
+        self.assertEqual(run.call_count, 3)
+        self.assertEqual([call.args for call in wait.call_args_list], [(5,), (10,)])
+
+
 class PublicationWorkflowTests(unittest.TestCase):
     def test_all_automated_writers_lock_before_checkout_and_publication(self):
         def load(name):
