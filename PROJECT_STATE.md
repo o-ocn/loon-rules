@@ -18,6 +18,12 @@
 
 ## 二、当前状态与基线定型
 
+- **2026-12-06 自动更新发布恢复**
+  - [定时运行 #129](https://github.com/o-ocn/loon-rules/actions/runs/47610139318) 构建、测试和发布前完整性检查均通过。提交步骤在读取 GitHub 主分支时连接 443 端口超时，约等待 136 秒后报错，尚未写入提交或标签，部署被跳过。已有线上文件仍通过全量校验。
+  - `scripts/publish_generated.py` 在读取主分支遇到连接异常时最多尝试 3 次，每次限时 60 秒，失败后分别等待 5 秒、10 秒。认证错误直接失败，重试耗尽继续报错。后续仍比对受测提交与主分支，并原子推送提交和标签。规则更新和影子巡检共用这段读取逻辑。
+  - 修复提交 [515803b](https://github.com/o-ocn/loon-rules/commit/515803b0cf69304c2875ac476fc5e09618252a4d) 已进入主分支。新增回归覆盖断线恢复、持续超时和认证错误。本地规则测试 57 项、通知与发布测试 51 项（分组运行）、诊断与站点接口测试 23 项通过，固定版本 Wrangler 编译、冲突检查和预发布检查通过。
+  - [生产运行 #130](https://github.com/o-ocn/loon-rules/actions/runs/47637214113) 的构建与部署均成功。本次上游规则无内容变化，GitHub Raw 与 jsDelivr 完整核对 19 套规则及诊断产物。站点部署为 `5c6ca450`，流水线与本地回读均核对公开 24 件文件一致。今后按原计划自动更新。若需撤回，只撤本次读取重试和相关测试，保留其他发布成果。恢复起点为 `235fb97`。
+
 - **2026-12-05 抖音视频卡顿排查收尾，转入日常观察**
   - **目标和现状**：保留国内 App 直连与海外服务既有分流，在手机上恢复抖音视频播放。所有者反馈目前刷视频基本恢复，继续日常观察。这次收尾对应手机配置与诊断方法，项目仍处于生产稳定和日常维护阶段。
   - **关键证据**：调整前的三段 Loon 运行日志合计记录 1,452 次 `free-lbv6.idouyinvod.com` 子域解析为空。抽测 5 个实际子域，阿里和 Cloudflare 均返回 AAAA、无 A 记录。相同现象此前也见于已直连的 `jspcdn.cn` 样本。旧配置的「仅 IPv4」会排除这一类地址。参考 [Loon 的 IP 模式说明](https://nsloon.app/docs/General/#ip-mode)。
@@ -474,7 +480,7 @@
 * **运行环境**：PowerShell, Python 3.12+, Node.js 20+
 * **主工作区路径**：`E:\Document\Gemini\loon-rules`
 * **版本控制**：Git（GitHub 远程公开仓库 `o-ocn/loon-rules`，分支 `main`）
-* **最后更新**：2026-12-05（Codex，记录手机 IP 模式调整、抖音当前播放反馈和 USB 诊断实测。后续观察与回退见第二、七节。）
+* **最后更新**：2026-12-06（Codex，修复自动更新发布前 GitHub 连接失败。生产复跑、回退和验收见第二节。）
 
   * **2026-10-09 DNS 迁移与 2026-10-13 Telegram 实施阶段记录（历史实施时点；最终验收见第二节）**：
     - 新增 `.github/workflows/notify-exceptions.yml` 与 `scripts/notify_telegram.py`，支持 `workflow_run completed` 监听（仅限本仓库 main push/schedule/workflow_dispatch，排除 fork/PR/其他分支/主动取消）；
