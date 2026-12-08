@@ -11,7 +11,7 @@
 ## 一、项目基础信息
 - **项目名称**：`loon-rules`（Loon 原生分流规则系统）
 - **项目唯一标识**：`repo:loon-rules`
-- **项目物理路径 / 仓库地址**：`E:\Document\Gemini\loon-rules` / [https://github.com/o-ocn/loon-rules](https://github.com/o-ocn/loon-rules)
+- **项目物理路径 / 仓库地址**：`E:\Document\AI-Workspace\Gemini\loon-rules` / [https://github.com/o-ocn/loon-rules](https://github.com/o-ocn/loon-rules)
 - **当前所处阶段**：生产稳定（日常观察与常规维护阶段）
 - **同步申请类型**：
   - [ ] 新项目接入 (New Ingestion)

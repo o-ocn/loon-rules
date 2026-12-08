@@ -478,7 +478,7 @@
 
 * **开发操作系统**：Windows 11
 * **运行环境**：PowerShell, Python 3.12+, Node.js 20+
-* **主工作区路径**：`E:\Document\Gemini\loon-rules`
+* **主工作区路径**：`E:\Document\AI-Workspace\Gemini\loon-rules`
 * **版本控制**：Git（GitHub 远程公开仓库 `o-ocn/loon-rules`，分支 `main`）
 * **最后更新**：2026-12-06（Codex，修复自动更新发布前 GitHub 连接失败。生产复跑、回退和验收见第二节。）
 
