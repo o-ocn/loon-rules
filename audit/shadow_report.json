@@ -7,14 +7,14 @@
     "review": 50,
     "block": 50
   },
-  "generated_at": "2026-12-07T10:52:06.613319+00:00",
+  "generated_at": "2026-12-09T14:04:34.328491+00:00",
   "kpi": {
-    "total_aggregated_upstream": 109593,
+    "total_aggregated_upstream": 108916,
     "production_covered_count": 2860,
-    "new_candidate_count": 106733,
+    "new_candidate_count": 106056,
     "simulated_auto_pass_count": 52,
     "simulated_review_count": 126,
-    "simulated_block_count": 106555,
+    "simulated_block_count": 105878,
     "auto_decision_coverage_pct": 99.88
   },
   "health_status": {
@@ -37,9 +37,9 @@
     "loyalsoldier_direct": {
       "name": "Loyalsoldier-Direct",
       "url": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/direct.txt",
-      "last_synced_at": "2026-12-07T10:52:06.613319+00:00",
-      "content_hash": "868d4c5c3cf6f51e084aa079b4ecd45986c0a880162e1dc507dc370bb1b90820",
-      "rule_count": 109432,
+      "last_synced_at": "2026-12-09T14:04:34.328491+00:00",
+      "content_hash": "a9cf2b0e5f10abf222677100f63f457f45310f4b82fdca367b528c4335e6834e",
+      "rule_count": 108753,
       "used_cache": false,
       "consecutive_cache_count": 0,
       "status": "synced_shadow"
