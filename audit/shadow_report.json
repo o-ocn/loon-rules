@@ -7,14 +7,14 @@
     "review": 50,
     "block": 50
   },
-  "generated_at": "2026-12-17T07:58:21.240403+00:00",
+  "generated_at": "2026-12-18T07:38:33.401179+00:00",
   "kpi": {
-    "total_aggregated_upstream": 108769,
-    "production_covered_count": 2859,
-    "new_candidate_count": 105910,
-    "simulated_auto_pass_count": 52,
+    "total_aggregated_upstream": 108480,
+    "production_covered_count": 2916,
+    "new_candidate_count": 105564,
+    "simulated_auto_pass_count": 29,
     "simulated_review_count": 126,
-    "simulated_block_count": 105732,
+    "simulated_block_count": 105409,
     "auto_decision_coverage_pct": 99.88
   },
   "health_status": {
@@ -37,9 +37,9 @@
     "loyalsoldier_direct": {
       "name": "Loyalsoldier-Direct",
       "url": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/direct.txt",
-      "last_synced_at": "2026-12-17T07:58:21.240403+00:00",
-      "content_hash": "9ebef0c9c74df11be3fb33d05f7c329578e31e362cf38e27ed8d6cf69fc57abe",
-      "rule_count": 108603,
+      "last_synced_at": "2026-12-18T07:38:33.401179+00:00",
+      "content_hash": "0e0819163c3bf076ee531c223386b41e61388339edea1b43947bd2f27c27297c",
+      "rule_count": 108273,
       "used_cache": false,
       "consecutive_cache_count": 0,
       "status": "synced_shadow"
@@ -351,9 +351,9 @@
       }
     },
     {
-      "rule": "DOMAIN-SUFFIX,ai.zhaomi.cn",
+      "rule": "DOMAIN-SUFFIX,ads3-normal-hl.zijieapi.com",
       "type": "DOMAIN-SUFFIX",
-      "pattern": "ai.zhaomi.cn",
+      "pattern": "ads3-normal-hl.zijieapi.com",
       "sources": [
         "loyalsoldier_direct"
       ],
@@ -373,9 +373,9 @@
       }
     },
     {
-      "rule": "DOMAIN-SUFFIX,app.moegirl.org.cn",
+      "rule": "DOMAIN-SUFFIX,ads3-normal.zijieapi.com",
       "type": "DOMAIN-SUFFIX",
-      "pattern": "app.moegirl.org.cn",
+      "pattern": "ads3-normal.zijieapi.com",
       "sources": [
         "loyalsoldier_direct"
       ],
@@ -395,317 +395,9 @@
       }
     },
     {
-      "rule": "DOMAIN-SUFFIX,cdn-cn.apple-mapkit.com",
+      "rule": "DOMAIN-SUFFIX,ads5-normal-hl.zijieapi.com",
       "type": "DOMAIN-SUFFIX",
-      "pattern": "cdn-cn.apple-mapkit.com",
-      "sources": [
-        "loyalsoldier_direct"
-      ],
-      "decision": "AUTO_PASS",
-      "confidence_score": 100,
-      "stage": "HARD_PASS",
-      "reason": "Hard Pass: Dual credentials satisfied (verified=true in decision_history: Apple MapKit地图与矢量瓦片CDN官方域名(cdn.apple-mapkit.com)，解决国内电信CDN(119.147.195.212)跌入FINAL绕行香港代理延迟问题，与Apple媒体完全独立隔离)",
-      "already_in_production": false,
-      "score_details": {
-        "decision_record": {
-          "rule": "DOMAIN-SUFFIX,apple-mapkit.com",
-          "decision": "APPROVED",
-          "scope": "EXACT_APP_SERVICE",
-          "decided_by": "human_approved",
-          "decided_at": "2026-10-02T13:16:00Z",
-          "verified": true,
-          "validation_source": "loon_log_trace_20261002",
-          "recheck_interval_days": 180,
-          "next_review_at": "2027-03-31T13:16:00Z",
-          "reason": "Apple MapKit地图与矢量瓦片CDN官方域名(cdn.apple-mapkit.com)，解决国内电信CDN(119.147.195.212)跌入FINAL绕行香港代理延迟问题，与Apple媒体完全独立隔离",
-          "target_file": "rules/custom/Apple-Direct.list"
-        }
-      }
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,cdn-cn1.apple-mapkit.com",
-      "type": "DOMAIN-SUFFIX",
-      "pattern": "cdn-cn1.apple-mapkit.com",
-      "sources": [
-        "loyalsoldier_direct"
-      ],
-      "decision": "AUTO_PASS",
-      "confidence_score": 100,
-      "stage": "HARD_PASS",
-      "reason": "Hard Pass: Dual credentials satisfied (verified=true in decision_history: Apple MapKit地图与矢量瓦片CDN官方域名(cdn.apple-mapkit.com)，解决国内电信CDN(119.147.195.212)跌入FINAL绕行香港代理延迟问题，与Apple媒体完全独立隔离)",
-      "already_in_production": false,
-      "score_details": {
-        "decision_record": {
-          "rule": "DOMAIN-SUFFIX,apple-mapkit.com",
-          "decision": "APPROVED",
-          "scope": "EXACT_APP_SERVICE",
-          "decided_by": "human_approved",
-          "decided_at": "2026-10-02T13:16:00Z",
-          "verified": true,
-          "validation_source": "loon_log_trace_20261002",
-          "recheck_interval_days": 180,
-          "next_review_at": "2027-03-31T13:16:00Z",
-          "reason": "Apple MapKit地图与矢量瓦片CDN官方域名(cdn.apple-mapkit.com)，解决国内电信CDN(119.147.195.212)跌入FINAL绕行香港代理延迟问题，与Apple媒体完全独立隔离",
-          "target_file": "rules/custom/Apple-Direct.list"
-        }
-      }
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,cdn-cn2.apple-mapkit.com",
-      "type": "DOMAIN-SUFFIX",
-      "pattern": "cdn-cn2.apple-mapkit.com",
-      "sources": [
-        "loyalsoldier_direct"
-      ],
-      "decision": "AUTO_PASS",
-      "confidence_score": 100,
-      "stage": "HARD_PASS",
-      "reason": "Hard Pass: Dual credentials satisfied (verified=true in decision_history: Apple MapKit地图与矢量瓦片CDN官方域名(cdn.apple-mapkit.com)，解决国内电信CDN(119.147.195.212)跌入FINAL绕行香港代理延迟问题，与Apple媒体完全独立隔离)",
-      "already_in_production": false,
-      "score_details": {
-        "decision_record": {
-          "rule": "DOMAIN-SUFFIX,apple-mapkit.com",
-          "decision": "APPROVED",
-          "scope": "EXACT_APP_SERVICE",
-          "decided_by": "human_approved",
-          "decided_at": "2026-10-02T13:16:00Z",
-          "verified": true,
-          "validation_source": "loon_log_trace_20261002",
-          "recheck_interval_days": 180,
-          "next_review_at": "2027-03-31T13:16:00Z",
-          "reason": "Apple MapKit地图与矢量瓦片CDN官方域名(cdn.apple-mapkit.com)，解决国内电信CDN(119.147.195.212)跌入FINAL绕行香港代理延迟问题，与Apple媒体完全独立隔离",
-          "target_file": "rules/custom/Apple-Direct.list"
-        }
-      }
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,cdn-cn3.apple-mapkit.com",
-      "type": "DOMAIN-SUFFIX",
-      "pattern": "cdn-cn3.apple-mapkit.com",
-      "sources": [
-        "loyalsoldier_direct"
-      ],
-      "decision": "AUTO_PASS",
-      "confidence_score": 100,
-      "stage": "HARD_PASS",
-      "reason": "Hard Pass: Dual credentials satisfied (verified=true in decision_history: Apple MapKit地图与矢量瓦片CDN官方域名(cdn.apple-mapkit.com)，解决国内电信CDN(119.147.195.212)跌入FINAL绕行香港代理延迟问题，与Apple媒体完全独立隔离)",
-      "already_in_production": false,
-      "score_details": {
-        "decision_record": {
-          "rule": "DOMAIN-SUFFIX,apple-mapkit.com",
-          "decision": "APPROVED",
-          "scope": "EXACT_APP_SERVICE",
-          "decided_by": "human_approved",
-          "decided_at": "2026-10-02T13:16:00Z",
-          "verified": true,
-          "validation_source": "loon_log_trace_20261002",
-          "recheck_interval_days": 180,
-          "next_review_at": "2027-03-31T13:16:00Z",
-          "reason": "Apple MapKit地图与矢量瓦片CDN官方域名(cdn.apple-mapkit.com)，解决国内电信CDN(119.147.195.212)跌入FINAL绕行香港代理延迟问题，与Apple媒体完全独立隔离",
-          "target_file": "rules/custom/Apple-Direct.list"
-        }
-      }
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,cdn-cn4.apple-mapkit.com",
-      "type": "DOMAIN-SUFFIX",
-      "pattern": "cdn-cn4.apple-mapkit.com",
-      "sources": [
-        "loyalsoldier_direct"
-      ],
-      "decision": "AUTO_PASS",
-      "confidence_score": 100,
-      "stage": "HARD_PASS",
-      "reason": "Hard Pass: Dual credentials satisfied (verified=true in decision_history: Apple MapKit地图与矢量瓦片CDN官方域名(cdn.apple-mapkit.com)，解决国内电信CDN(119.147.195.212)跌入FINAL绕行香港代理延迟问题，与Apple媒体完全独立隔离)",
-      "already_in_production": false,
-      "score_details": {
-        "decision_record": {
-          "rule": "DOMAIN-SUFFIX,apple-mapkit.com",
-          "decision": "APPROVED",
-          "scope": "EXACT_APP_SERVICE",
-          "decided_by": "human_approved",
-          "decided_at": "2026-10-02T13:16:00Z",
-          "verified": true,
-          "validation_source": "loon_log_trace_20261002",
-          "recheck_interval_days": 180,
-          "next_review_at": "2027-03-31T13:16:00Z",
-          "reason": "Apple MapKit地图与矢量瓦片CDN官方域名(cdn.apple-mapkit.com)，解决国内电信CDN(119.147.195.212)跌入FINAL绕行香港代理延迟问题，与Apple媒体完全独立隔离",
-          "target_file": "rules/custom/Apple-Direct.list"
-        }
-      }
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,cdn.apple-mapkit.com",
-      "type": "DOMAIN-SUFFIX",
-      "pattern": "cdn.apple-mapkit.com",
-      "sources": [
-        "loyalsoldier_direct"
-      ],
-      "decision": "AUTO_PASS",
-      "confidence_score": 100,
-      "stage": "HARD_PASS",
-      "reason": "Hard Pass: Dual credentials satisfied (verified=true in decision_history: Apple MapKit地图与矢量瓦片CDN官方域名(cdn.apple-mapkit.com)，解决国内电信CDN(119.147.195.212)跌入FINAL绕行香港代理延迟问题，与Apple媒体完全独立隔离)",
-      "already_in_production": false,
-      "score_details": {
-        "decision_record": {
-          "rule": "DOMAIN-SUFFIX,apple-mapkit.com",
-          "decision": "APPROVED",
-          "scope": "EXACT_APP_SERVICE",
-          "decided_by": "human_approved",
-          "decided_at": "2026-10-02T13:16:00Z",
-          "verified": true,
-          "validation_source": "loon_log_trace_20261002",
-          "recheck_interval_days": 180,
-          "next_review_at": "2027-03-31T13:16:00Z",
-          "reason": "Apple MapKit地图与矢量瓦片CDN官方域名(cdn.apple-mapkit.com)，解决国内电信CDN(119.147.195.212)跌入FINAL绕行香港代理延迟问题，与Apple媒体完全独立隔离",
-          "target_file": "rules/custom/Apple-Direct.list"
-        }
-      }
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,cdn1.apple-mapkit.com",
-      "type": "DOMAIN-SUFFIX",
-      "pattern": "cdn1.apple-mapkit.com",
-      "sources": [
-        "loyalsoldier_direct"
-      ],
-      "decision": "AUTO_PASS",
-      "confidence_score": 100,
-      "stage": "HARD_PASS",
-      "reason": "Hard Pass: Dual credentials satisfied (verified=true in decision_history: Apple MapKit地图与矢量瓦片CDN官方域名(cdn.apple-mapkit.com)，解决国内电信CDN(119.147.195.212)跌入FINAL绕行香港代理延迟问题，与Apple媒体完全独立隔离)",
-      "already_in_production": false,
-      "score_details": {
-        "decision_record": {
-          "rule": "DOMAIN-SUFFIX,apple-mapkit.com",
-          "decision": "APPROVED",
-          "scope": "EXACT_APP_SERVICE",
-          "decided_by": "human_approved",
-          "decided_at": "2026-10-02T13:16:00Z",
-          "verified": true,
-          "validation_source": "loon_log_trace_20261002",
-          "recheck_interval_days": 180,
-          "next_review_at": "2027-03-31T13:16:00Z",
-          "reason": "Apple MapKit地图与矢量瓦片CDN官方域名(cdn.apple-mapkit.com)，解决国内电信CDN(119.147.195.212)跌入FINAL绕行香港代理延迟问题，与Apple媒体完全独立隔离",
-          "target_file": "rules/custom/Apple-Direct.list"
-        }
-      }
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,cdn2.apple-mapkit.com",
-      "type": "DOMAIN-SUFFIX",
-      "pattern": "cdn2.apple-mapkit.com",
-      "sources": [
-        "loyalsoldier_direct"
-      ],
-      "decision": "AUTO_PASS",
-      "confidence_score": 100,
-      "stage": "HARD_PASS",
-      "reason": "Hard Pass: Dual credentials satisfied (verified=true in decision_history: Apple MapKit地图与矢量瓦片CDN官方域名(cdn.apple-mapkit.com)，解决国内电信CDN(119.147.195.212)跌入FINAL绕行香港代理延迟问题，与Apple媒体完全独立隔离)",
-      "already_in_production": false,
-      "score_details": {
-        "decision_record": {
-          "rule": "DOMAIN-SUFFIX,apple-mapkit.com",
-          "decision": "APPROVED",
-          "scope": "EXACT_APP_SERVICE",
-          "decided_by": "human_approved",
-          "decided_at": "2026-10-02T13:16:00Z",
-          "verified": true,
-          "validation_source": "loon_log_trace_20261002",
-          "recheck_interval_days": 180,
-          "next_review_at": "2027-03-31T13:16:00Z",
-          "reason": "Apple MapKit地图与矢量瓦片CDN官方域名(cdn.apple-mapkit.com)，解决国内电信CDN(119.147.195.212)跌入FINAL绕行香港代理延迟问题，与Apple媒体完全独立隔离",
-          "target_file": "rules/custom/Apple-Direct.list"
-        }
-      }
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,cdn3.apple-mapkit.com",
-      "type": "DOMAIN-SUFFIX",
-      "pattern": "cdn3.apple-mapkit.com",
-      "sources": [
-        "loyalsoldier_direct"
-      ],
-      "decision": "AUTO_PASS",
-      "confidence_score": 100,
-      "stage": "HARD_PASS",
-      "reason": "Hard Pass: Dual credentials satisfied (verified=true in decision_history: Apple MapKit地图与矢量瓦片CDN官方域名(cdn.apple-mapkit.com)，解决国内电信CDN(119.147.195.212)跌入FINAL绕行香港代理延迟问题，与Apple媒体完全独立隔离)",
-      "already_in_production": false,
-      "score_details": {
-        "decision_record": {
-          "rule": "DOMAIN-SUFFIX,apple-mapkit.com",
-          "decision": "APPROVED",
-          "scope": "EXACT_APP_SERVICE",
-          "decided_by": "human_approved",
-          "decided_at": "2026-10-02T13:16:00Z",
-          "verified": true,
-          "validation_source": "loon_log_trace_20261002",
-          "recheck_interval_days": 180,
-          "next_review_at": "2027-03-31T13:16:00Z",
-          "reason": "Apple MapKit地图与矢量瓦片CDN官方域名(cdn.apple-mapkit.com)，解决国内电信CDN(119.147.195.212)跌入FINAL绕行香港代理延迟问题，与Apple媒体完全独立隔离",
-          "target_file": "rules/custom/Apple-Direct.list"
-        }
-      }
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,cdn4.apple-mapkit.com",
-      "type": "DOMAIN-SUFFIX",
-      "pattern": "cdn4.apple-mapkit.com",
-      "sources": [
-        "loyalsoldier_direct"
-      ],
-      "decision": "AUTO_PASS",
-      "confidence_score": 100,
-      "stage": "HARD_PASS",
-      "reason": "Hard Pass: Dual credentials satisfied (verified=true in decision_history: Apple MapKit地图与矢量瓦片CDN官方域名(cdn.apple-mapkit.com)，解决国内电信CDN(119.147.195.212)跌入FINAL绕行香港代理延迟问题，与Apple媒体完全独立隔离)",
-      "already_in_production": false,
-      "score_details": {
-        "decision_record": {
-          "rule": "DOMAIN-SUFFIX,apple-mapkit.com",
-          "decision": "APPROVED",
-          "scope": "EXACT_APP_SERVICE",
-          "decided_by": "human_approved",
-          "decided_at": "2026-10-02T13:16:00Z",
-          "verified": true,
-          "validation_source": "loon_log_trace_20261002",
-          "recheck_interval_days": 180,
-          "next_review_at": "2027-03-31T13:16:00Z",
-          "reason": "Apple MapKit地图与矢量瓦片CDN官方域名(cdn.apple-mapkit.com)，解决国内电信CDN(119.147.195.212)跌入FINAL绕行香港代理延迟问题，与Apple媒体完全独立隔离",
-          "target_file": "rules/custom/Apple-Direct.list"
-        }
-      }
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,cueme-api.quark.cn",
-      "type": "DOMAIN-SUFFIX",
-      "pattern": "cueme-api.quark.cn",
-      "sources": [
-        "loyalsoldier_direct"
-      ],
-      "decision": "AUTO_PASS",
-      "confidence_score": 100,
-      "stage": "HARD_PASS",
-      "reason": "Hard Pass: Dual credentials satisfied (verified=true in decision_history: 夸克搜索国内核心服务与AI搜索接口)",
-      "already_in_production": false,
-      "score_details": {
-        "decision_record": {
-          "rule": "DOMAIN-SUFFIX,quark.cn",
-          "decision": "APPROVED",
-          "scope": "EXACT_APP_SERVICE",
-          "decided_by": "human_consensus",
-          "decided_at": "2026-10-03T12:00:00Z",
-          "verified": true,
-          "validation_source": "config-review-2026-10-03/CHATGPT-REVIEW-FOR-DEEPSEEK-2026-10-03.md",
-          "recheck_interval_days": 180,
-          "next_review_at": "2027-04-01T12:00:00Z",
-          "reason": "夸克搜索国内核心服务与AI搜索接口",
-          "target_file": "rules/custom/China-Personal.list"
-        }
-      }
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,geetest.datasink.sensorsdata.cn",
-      "type": "DOMAIN-SUFFIX",
-      "pattern": "geetest.datasink.sensorsdata.cn",
+      "pattern": "ads5-normal-hl.zijieapi.com",
       "sources": [
         "loyalsoldier_direct"
       ],
@@ -725,9 +417,9 @@
       }
     },
     {
-      "rule": "DOMAIN-SUFFIX,hospital.pku.edu.cn",
+      "rule": "DOMAIN-SUFFIX,ads5-normal.zijieapi.com",
       "type": "DOMAIN-SUFFIX",
-      "pattern": "hospital.pku.edu.cn",
+      "pattern": "ads5-normal.zijieapi.com",
       "sources": [
         "loyalsoldier_direct"
       ],
@@ -747,9 +439,9 @@
       }
     },
     {
-      "rule": "DOMAIN-SUFFIX,lv.queniujq.cn",
+      "rule": "DOMAIN-SUFFIX,apilog-web.acfun.cn",
       "type": "DOMAIN-SUFFIX",
-      "pattern": "lv.queniujq.cn",
+      "pattern": "apilog-web.acfun.cn",
       "sources": [
         "loyalsoldier_direct"
       ],
@@ -769,9 +461,9 @@
       }
     },
     {
-      "rule": "DOMAIN-SUFFIX,moocs.unipus.cn",
+      "rule": "DOMAIN-SUFFIX,log-sdk.gifshow.com",
       "type": "DOMAIN-SUFFIX",
-      "pattern": "moocs.unipus.cn",
+      "pattern": "log-sdk.gifshow.com",
       "sources": [
         "loyalsoldier_direct"
       ],
@@ -951,9 +643,9 @@
       }
     },
     {
-      "rule": "DOMAIN-SUFFIX,opencourse.pku.edu.cn",
+      "rule": "DOMAIN-SUFFIX,p3-ad-sign.byteimg.com",
       "type": "DOMAIN-SUFFIX",
-      "pattern": "opencourse.pku.edu.cn",
+      "pattern": "p3-ad-sign.byteimg.com",
       "sources": [
         "loyalsoldier_direct"
       ],
@@ -973,9 +665,9 @@
       }
     },
     {
-      "rule": "DOMAIN-SUFFIX,p1-juejin.byteimg.com",
+      "rule": "DOMAIN-SUFFIX,p6-ad-sign.byteimg.com",
       "type": "DOMAIN-SUFFIX",
-      "pattern": "p1-juejin.byteimg.com",
+      "pattern": "p6-ad-sign.byteimg.com",
       "sources": [
         "loyalsoldier_direct"
       ],
@@ -995,9 +687,9 @@
       }
     },
     {
-      "rule": "DOMAIN-SUFFIX,p2-juejin.byteimg.com",
+      "rule": "DOMAIN-SUFFIX,p9-ad-sign.byteimg.com",
       "type": "DOMAIN-SUFFIX",
-      "pattern": "p2-juejin.byteimg.com",
+      "pattern": "p9-ad-sign.byteimg.com",
       "sources": [
         "loyalsoldier_direct"
       ],
@@ -1017,229 +709,9 @@
       }
     },
     {
-      "rule": "DOMAIN-SUFFIX,p3-juejin.byteimg.com",
+      "rule": "DOMAIN-SUFFIX,wlog.kuaishou.com",
       "type": "DOMAIN-SUFFIX",
-      "pattern": "p3-juejin.byteimg.com",
-      "sources": [
-        "loyalsoldier_direct"
-      ],
-      "decision": "AUTO_PASS",
-      "confidence_score": 85,
-      "stage": "CONFIDENCE_SCORE",
-      "reason": "High confidence (85 >= 85), simulated auto-pass",
-      "already_in_production": false,
-      "score_details": {
-        "consensus_score": 25,
-        "conflict_safety_score": 20,
-        "matrix_score": 30,
-        "dns_score": 10,
-        "total_confidence": 85,
-        "required_threshold": 85,
-        "quarantine_floor": 50
-      }
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,p3-novel.byteimg.com",
-      "type": "DOMAIN-SUFFIX",
-      "pattern": "p3-novel.byteimg.com",
-      "sources": [
-        "loyalsoldier_direct"
-      ],
-      "decision": "AUTO_PASS",
-      "confidence_score": 85,
-      "stage": "CONFIDENCE_SCORE",
-      "reason": "High confidence (85 >= 85), simulated auto-pass",
-      "already_in_production": false,
-      "score_details": {
-        "consensus_score": 25,
-        "conflict_safety_score": 20,
-        "matrix_score": 30,
-        "dns_score": 10,
-        "total_confidence": 85,
-        "required_threshold": 85,
-        "quarantine_floor": 50
-      }
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,p4-juejin.byteimg.com",
-      "type": "DOMAIN-SUFFIX",
-      "pattern": "p4-juejin.byteimg.com",
-      "sources": [
-        "loyalsoldier_direct"
-      ],
-      "decision": "AUTO_PASS",
-      "confidence_score": 85,
-      "stage": "CONFIDENCE_SCORE",
-      "reason": "High confidence (85 >= 85), simulated auto-pass",
-      "already_in_production": false,
-      "score_details": {
-        "consensus_score": 25,
-        "conflict_safety_score": 20,
-        "matrix_score": 30,
-        "dns_score": 10,
-        "total_confidence": 85,
-        "required_threshold": 85,
-        "quarantine_floor": 50
-      }
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,p5-juejin.byteimg.com",
-      "type": "DOMAIN-SUFFIX",
-      "pattern": "p5-juejin.byteimg.com",
-      "sources": [
-        "loyalsoldier_direct"
-      ],
-      "decision": "AUTO_PASS",
-      "confidence_score": 85,
-      "stage": "CONFIDENCE_SCORE",
-      "reason": "High confidence (85 >= 85), simulated auto-pass",
-      "already_in_production": false,
-      "score_details": {
-        "consensus_score": 25,
-        "conflict_safety_score": 20,
-        "matrix_score": 30,
-        "dns_score": 10,
-        "total_confidence": 85,
-        "required_threshold": 85,
-        "quarantine_floor": 50
-      }
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,p6-juejin.byteimg.com",
-      "type": "DOMAIN-SUFFIX",
-      "pattern": "p6-juejin.byteimg.com",
-      "sources": [
-        "loyalsoldier_direct"
-      ],
-      "decision": "AUTO_PASS",
-      "confidence_score": 85,
-      "stage": "CONFIDENCE_SCORE",
-      "reason": "High confidence (85 >= 85), simulated auto-pass",
-      "already_in_production": false,
-      "score_details": {
-        "consensus_score": 25,
-        "conflict_safety_score": 20,
-        "matrix_score": 30,
-        "dns_score": 10,
-        "total_confidence": 85,
-        "required_threshold": 85,
-        "quarantine_floor": 50
-      }
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,p6-novel.byteimg.com",
-      "type": "DOMAIN-SUFFIX",
-      "pattern": "p6-novel.byteimg.com",
-      "sources": [
-        "loyalsoldier_direct"
-      ],
-      "decision": "AUTO_PASS",
-      "confidence_score": 85,
-      "stage": "CONFIDENCE_SCORE",
-      "reason": "High confidence (85 >= 85), simulated auto-pass",
-      "already_in_production": false,
-      "score_details": {
-        "consensus_score": 25,
-        "conflict_safety_score": 20,
-        "matrix_score": 30,
-        "dns_score": 10,
-        "total_confidence": 85,
-        "required_threshold": 85,
-        "quarantine_floor": 50
-      }
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,p7-juejin.byteimg.com",
-      "type": "DOMAIN-SUFFIX",
-      "pattern": "p7-juejin.byteimg.com",
-      "sources": [
-        "loyalsoldier_direct"
-      ],
-      "decision": "AUTO_PASS",
-      "confidence_score": 85,
-      "stage": "CONFIDENCE_SCORE",
-      "reason": "High confidence (85 >= 85), simulated auto-pass",
-      "already_in_production": false,
-      "score_details": {
-        "consensus_score": 25,
-        "conflict_safety_score": 20,
-        "matrix_score": 30,
-        "dns_score": 10,
-        "total_confidence": 85,
-        "required_threshold": 85,
-        "quarantine_floor": 50
-      }
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,p8-juejin.byteimg.com",
-      "type": "DOMAIN-SUFFIX",
-      "pattern": "p8-juejin.byteimg.com",
-      "sources": [
-        "loyalsoldier_direct"
-      ],
-      "decision": "AUTO_PASS",
-      "confidence_score": 85,
-      "stage": "CONFIDENCE_SCORE",
-      "reason": "High confidence (85 >= 85), simulated auto-pass",
-      "already_in_production": false,
-      "score_details": {
-        "consensus_score": 25,
-        "conflict_safety_score": 20,
-        "matrix_score": 30,
-        "dns_score": 10,
-        "total_confidence": 85,
-        "required_threshold": 85,
-        "quarantine_floor": 50
-      }
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,p9-juejin.byteimg.com",
-      "type": "DOMAIN-SUFFIX",
-      "pattern": "p9-juejin.byteimg.com",
-      "sources": [
-        "loyalsoldier_direct"
-      ],
-      "decision": "AUTO_PASS",
-      "confidence_score": 85,
-      "stage": "CONFIDENCE_SCORE",
-      "reason": "High confidence (85 >= 85), simulated auto-pass",
-      "already_in_production": false,
-      "score_details": {
-        "consensus_score": 25,
-        "conflict_safety_score": 20,
-        "matrix_score": 30,
-        "dns_score": 10,
-        "total_confidence": 85,
-        "required_threshold": 85,
-        "quarantine_floor": 50
-      }
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,ss.bjmu.edu.cn",
-      "type": "DOMAIN-SUFFIX",
-      "pattern": "ss.bjmu.edu.cn",
-      "sources": [
-        "loyalsoldier_direct"
-      ],
-      "decision": "AUTO_PASS",
-      "confidence_score": 85,
-      "stage": "CONFIDENCE_SCORE",
-      "reason": "High confidence (85 >= 85), simulated auto-pass",
-      "already_in_production": false,
-      "score_details": {
-        "consensus_score": 25,
-        "conflict_safety_score": 20,
-        "matrix_score": 30,
-        "dns_score": 10,
-        "total_confidence": 85,
-        "required_threshold": 85,
-        "quarantine_floor": 50
-      }
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,storage.moegirl.org.cn",
-      "type": "DOMAIN-SUFFIX",
-      "pattern": "storage.moegirl.org.cn",
+      "pattern": "wlog.kuaishou.com",
       "sources": [
         "loyalsoldier_direct"
       ],
