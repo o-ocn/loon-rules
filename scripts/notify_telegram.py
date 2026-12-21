@@ -228,9 +228,12 @@ def send_notifyhub_state(url, key, snapshot):
         print("[!] STATE_CREDENTIALS_MISSING")
         return False
     try:
+        endpoint = "MATCHED" if url.rstrip("/") == "https://notify-hub.o-ous.workers.dev" else "OTHER"
+        print(f"[*] STATE_ENDPOINT {endpoint}")
         request = urllib.request.Request(url.rstrip("/") + "/api/v1/state",
             data=json.dumps({"project": "loon-rules", "snapshot": snapshot}, ensure_ascii=False, allow_nan=False).encode("utf-8"),
-            headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"}, method="POST")
+            headers={"Authorization": "Bearer " + key, "Content-Type": "application/json",
+                     "User-Agent": "Loon-Rules-Alerter/2.0"}, method="POST")
         with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:
             data = json.loads(response.read(8192).decode("utf-8"))
             if response.status == 200 and isinstance(data, dict) and data.get("ok") is True:
@@ -240,8 +243,14 @@ def send_notifyhub_state(url, key, snapshot):
     except urllib.error.HTTPError as error:
         status = error.code if type(error.code) is int else 0
         code = "UNCLASSIFIED"
+        headers = error.headers or {}
+        edge = any(str(name).lower() == "cf-ray" or "cloudflare" in (str(name) + str(value)).lower()
+                   for name, value in headers.items())
         try:
-            body = json.loads(error.read(8192).decode("utf-8"))
+            raw = error.read(8192).decode("utf-8", errors="replace")
+            edge = edge or any(marker in raw.lower() for marker in (
+                "error code: 1020", "error code: 1010", "error code: 1006", "error code: 1015"))
+            body = json.loads(raw)
             candidate = body.get("code") if isinstance(body, dict) else None
             if isinstance(candidate, str) and candidate in {
                     "INVALID_API_KEY", "PROJECT_DISABLED", "PROJECT_NOT_FOUND",
@@ -249,7 +258,7 @@ def send_notifyhub_state(url, key, snapshot):
                 code = candidate
         except Exception:
             pass  # 只允许固定错误码，不回显正文、解析异常或动态 code。
-        print(f"[!] STATE_HTTP_ERROR status={status} code={code}")
+        print(f"[!] STATE_HTTP_ERROR status={status} code={code} EDGE_RESPONSE={'true' if edge else 'false'}")
     except Exception as error:
         kind = type(error).__name__
         safe_kind = kind if kind in {"URLError", "TimeoutError", "JSONDecodeError", "UnicodeDecodeError", "ValueError", "TypeError", "OSError"} else "OTHER"

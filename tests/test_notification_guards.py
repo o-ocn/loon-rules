@@ -265,6 +265,7 @@ class WorkflowStateTests(unittest.TestCase):
             self.assertTrue(notify.send_notifyhub_state("https://hub.example", "fake", {"observedAt": 123}))
         payload = json.loads(request.call_args.args[0].data)
         self.assertEqual(payload, {"project": "loon-rules", "snapshot": {"observedAt": 123}})
+        self.assertEqual(request.call_args.args[0].get_header("User-agent"), "Loon-Rules-Alerter/2.0")
         for body in (b"not-json", b"[]", b'{"ok":false}'):
             response.read.return_value = body
             with patch.object(notify.urllib.request, "urlopen", return_value=response) as request:
@@ -302,8 +303,8 @@ class WorkflowStateTests(unittest.TestCase):
         response.status = 200
         response.__enter__.return_value = response
         cases = [
-            (urllib.error.HTTPError("https://" + private, 403, private, {}, io.BytesIO(private.encode())), None, "STATE_HTTP_ERROR status=403 code=UNCLASSIFIED"),
-            (urllib.error.HTTPError("https://" + private, 504, private, {}, None), None, "STATE_HTTP_ERROR status=504 code=UNCLASSIFIED"),
+            (urllib.error.HTTPError("https://" + private, 403, private, {}, io.BytesIO(private.encode())), None, "STATE_HTTP_ERROR status=403 code=UNCLASSIFIED EDGE_RESPONSE=false"),
+            (urllib.error.HTTPError("https://" + private, 504, private, {}, None), None, "STATE_HTTP_ERROR status=504 code=UNCLASSIFIED EDGE_RESPONSE=false"),
             (None, json.dumps({"ok": False, "error": private}).encode(), "STATE_RESPONSE_NOT_OK status=200"),
             (OSError(private), None, "STATE_EXCEPTION type=OSError"),
             (None, private.encode(), "STATE_EXCEPTION type=JSONDecodeError"),
@@ -315,7 +316,7 @@ class WorkflowStateTests(unittest.TestCase):
                  return_value=response) as request, contextlib.redirect_stdout(output):
                 self.assertFalse(notify.send_notifyhub_state("https://hub.example", private, {}))
             request.assert_called_once()
-            self.assertEqual(output.getvalue().strip(), "[!] " + expected)
+            self.assertEqual(output.getvalue().splitlines(), ["[*] STATE_ENDPOINT OTHER", "[!] " + expected])
             self.assertNotIn(private, output.getvalue())
 
     def test_http_error_code_is_bounded_and_whitelisted(self):
@@ -332,8 +333,27 @@ class WorkflowStateTests(unittest.TestCase):
             with self.subTest(expected=expected), patch.object(notify.urllib.request, "urlopen", side_effect=error) as request, contextlib.redirect_stdout(output):
                 self.assertFalse(notify.send_notifyhub_state("https://hub.example", private, {}))
             request.assert_called_once()
-            self.assertEqual(output.getvalue().strip(), "[!] STATE_HTTP_ERROR status=403 code=" + expected)
+            self.assertEqual(output.getvalue().splitlines(), ["[*] STATE_ENDPOINT OTHER",
+                "[!] STATE_HTTP_ERROR status=403 code=" + expected + " EDGE_RESPONSE=false"])
             self.assertNotIn(private, output.getvalue())
+
+    def test_state_endpoint_and_edge_response_are_boolean_only(self):
+        private = "private-secret-body-value"
+        cases = [({"Server": "cloudflare"}, private, "true"),
+                 ({"CF-Ray": private}, private, "true"),
+                 ({}, "Error code: 1020 " + private, "true"),
+                 ({"Server": private}, private, "false")]
+        for url, endpoint in (("https://notify-hub.o-ous.workers.dev", "MATCHED"), ("https://notify-hub.o-ous.workers.dev/", "MATCHED"), ("https://" + private, "OTHER")):
+            for headers, body, expected in cases:
+                output = io.StringIO()
+                error = urllib.error.HTTPError(url, 403, private, headers, io.BytesIO(body.encode()))
+                with self.subTest(endpoint=endpoint, edge=expected), patch.object(notify.urllib.request, "urlopen", side_effect=error) as request, contextlib.redirect_stdout(output):
+                    self.assertFalse(notify.send_notifyhub_state(url, private, {}))
+                request.assert_called_once()
+                self.assertEqual(request.call_args.args[0].get_header("User-agent"), "Loon-Rules-Alerter/2.0")
+                self.assertEqual(output.getvalue().splitlines(), ["[*] STATE_ENDPOINT " + endpoint,
+                    "[!] STATE_HTTP_ERROR status=403 code=UNCLASSIFIED EDGE_RESPONSE=" + expected])
+                self.assertNotIn(private, output.getvalue())
 
     def test_normal_success_only_reports(self):
         with tempfile.TemporaryDirectory() as directory:
