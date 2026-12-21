@@ -225,16 +225,26 @@ def collect_workflow_state(token, event_run):
 
 def send_notifyhub_state(url, key, snapshot):
     if not url or not key:
+        print("[!] STATE_CREDENTIALS_MISSING")
         return False
-    request = urllib.request.Request(url.rstrip("/") + "/api/v1/state",
-        data=json.dumps({"project": "loon-rules", "snapshot": snapshot}, ensure_ascii=False, allow_nan=False).encode("utf-8"),
-        headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"}, method="POST")
     try:
+        request = urllib.request.Request(url.rstrip("/") + "/api/v1/state",
+            data=json.dumps({"project": "loon-rules", "snapshot": snapshot}, ensure_ascii=False, allow_nan=False).encode("utf-8"),
+            headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"}, method="POST")
         with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:
             data = json.loads(response.read(8192).decode("utf-8"))
-            return response.status == 200 and isinstance(data, dict) and data.get("ok") is True
-    except Exception:
-        return False
+            if response.status == 200 and isinstance(data, dict) and data.get("ok") is True:
+                return True
+            status = response.status if type(response.status) is int else 0
+            print(f"[!] STATE_RESPONSE_NOT_OK status={status}")
+    except urllib.error.HTTPError as error:
+        status = error.code if type(error.code) is int else 0
+        print(f"[!] STATE_HTTP_ERROR status={status}")
+    except Exception as error:
+        kind = type(error).__name__
+        safe_kind = kind if kind in {"URLError", "TimeoutError", "JSONDecodeError", "UnicodeDecodeError", "ValueError", "TypeError", "OSError"} else "OTHER"
+        print(f"[!] STATE_EXCEPTION type={safe_kind}")
+    return False
 
 def trusted_runtime_event():
     """Validate the actual Actions event before reading notification input."""

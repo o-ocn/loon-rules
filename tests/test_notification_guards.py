@@ -290,6 +290,34 @@ class WorkflowStateTests(unittest.TestCase):
                 notify.main()
         return caught.exception.code, publish, send, notify.AlertDeduplicator(state_file).state
 
+    def test_state_failure_diagnostics_are_fixed_and_secret_free(self):
+        private = "private-secret-body-value"
+        output = io.StringIO()
+        with patch.object(notify.urllib.request, "urlopen") as request, contextlib.redirect_stdout(output):
+            self.assertFalse(notify.send_notifyhub_state("", private, {}))
+            self.assertFalse(notify.send_notifyhub_state("https://hub.example", "", {}))
+        self.assertEqual(output.getvalue().count("STATE_CREDENTIALS_MISSING"), 2)
+        request.assert_not_called()
+        response = MagicMock()
+        response.status = 200
+        response.__enter__.return_value = response
+        cases = [
+            (urllib.error.HTTPError("https://" + private, 403, private, {}, io.BytesIO(private.encode())), None, "STATE_HTTP_ERROR status=403"),
+            (urllib.error.HTTPError("https://" + private, 504, private, {}, None), None, "STATE_HTTP_ERROR status=504"),
+            (None, json.dumps({"ok": False, "error": private}).encode(), "STATE_RESPONSE_NOT_OK status=200"),
+            (OSError(private), None, "STATE_EXCEPTION type=OSError"),
+            (None, private.encode(), "STATE_EXCEPTION type=JSONDecodeError"),
+        ]
+        for error, body, expected in cases:
+            response.read.return_value = body
+            output = io.StringIO()
+            with self.subTest(expected=expected), patch.object(notify.urllib.request, "urlopen", side_effect=error,
+                 return_value=response) as request, contextlib.redirect_stdout(output):
+                self.assertFalse(notify.send_notifyhub_state("https://hub.example", private, {}))
+            request.assert_called_once()
+            self.assertEqual(output.getvalue().strip(), "[!] " + expected)
+            self.assertNotIn(private, output.getvalue())
+
     def test_normal_success_only_reports(self):
         with tempfile.TemporaryDirectory() as directory:
             code, publish, send, _ = self.invoke(directory, "success")
