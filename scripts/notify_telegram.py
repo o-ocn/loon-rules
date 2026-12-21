@@ -20,7 +20,7 @@ scripts/notify_telegram.py
    - 严格校验 HTTP 200 与响应 json["ok"] == True。
 5. 智能去重与生命周期管理：
    - 24 小时内同类故障仅发送一次（基于按 scope 隔离的状态 JSON 文件）；
-   - 恢复正常（success）时静默并解除该 scope 下的抑制；
+    - 正常成功只上报状态；前一可信执行失败时静默发送恢复并解除抑制；
    - 主动取消/跳过（cancelled, skipped, neutral）保持静默不发告警；
    - 针对真正异常（failure, timed_out, action_required 等）告警；
    - 发送失败不记录为已送达；
@@ -53,6 +53,188 @@ RECOVERY_CONCLUSIONS = {"success"}
 IGNORE_CONCLUSIONS = {"cancelled", "skipped", "neutral"}
 
 WATCHED_WORKFLOWS = {"Sync Upstream and Build Loon Rules", "Shadow Audit Scheduled Run"}
+
+WORKFLOW_FILES = {
+    "Sync Upstream and Build Loon Rules": ("sync-and-build.yml", "rules"),
+    "Shadow Audit Scheduled Run": ("shadow-audit.yml", "shadow"),
+}
+STEP_REASONS = {
+    "Install Dependencies": "更新所需组件准备失败",
+    "Build Rulesets and Diagnostics": "规则构建未通过",
+    "Run Integrity and Anti-Collision Tests": "规则完整性检查未通过",
+    "Run Cross-Border Shared Infrastructure and Collision Check": "分流规则冲突检查未通过",
+    "Run Diagnostic Plugin Fixture Tests": "诊断插件检查未通过",
+    "Run Telegram Alert Suite and Health Contract Tests": "通知与健康检查未通过",
+    "Compile tested Pages Functions": "网站接口编译未通过",
+    "Pre-Release Local Integrity Gate (Fail-Stop Release Barrier)": "发布前完整性检查未通过",
+    "Commit and Push if Changed": "更新结果未能保存到仓库",
+    "Post-Release Mirrors and CDN Health Alert Gate": "发布后的规则镜像检查未通过",
+    "Check deployment credentials": "网站发布凭据检查未通过",
+    "Verify downloaded release integrity": "网站发布包校验未通过",
+    "Check release is current before deployment": "网站发布版本检查未通过",
+    "Deploy verified release to Cloudflare Pages": "网站发布未完成",
+    "Verify public Cloudflare Pages release": "网站发布后检查未通过",
+    "Execute Shadow Audit Pipeline": "上游影子审计未通过",
+    "Verify Audit Reports and State Generated": "影子审计报告校验未通过",
+    "Run Score Engine Regression Tests": "影子审计评分检查未通过",
+    "Commit and Push Verified Shadow Audit and Health State": "影子审计结果未能保存到仓库",
+    "Shadow Audit Final Quality Gate": "影子审计健康检查未通过",
+}
+
+
+def failure_reason(step):
+    """只解释已知步骤，不从步骤名猜测网络或凭据的具体错误。"""
+    step = step.removeprefix("Cloudflare Pages - ")
+    return STEP_REASONS.get(step, "更新检查未通过，具体原因待核实")
+
+
+def github_json(path, token):
+    """仅访问本仓库元数据；禁止调用日志端点或外部提供的 URL。"""
+    request = urllib.request.Request(
+        "https://api.github.com/repos/o-ocn/loon-rules/actions/" + path,
+        headers={"Authorization": "Bearer " + token, "User-Agent": "Loon-Rules-State/1.0"},
+    )
+    with urllib.request.urlopen(request, timeout=10) as response:
+        data = json.loads(response.read(2_000_000).decode("utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError("INVALID_METADATA")
+    return data
+
+
+def trusted_run(run, name):
+    return (isinstance(run, dict) and run.get("name") == name
+            and type(run.get("id")) is int and run["id"] > 0
+            and type(run.get("run_number")) is int
+            and type(run.get("run_attempt")) is int
+            and run.get("status") == "completed"
+            and validate_event_source({"repository": "o-ocn/loon-rules", "event_name": "workflow_run",
+                "head_repo": (run.get("head_repository") or {}).get("full_name"),
+                "head_branch": run.get("head_branch"), "trigger_event": run.get("event")})[0])
+
+
+def run_order(run):
+    return run["run_number"], run["run_attempt"]
+
+
+def completed_millis(value):
+    if not isinstance(value, str):
+        raise ValueError("MISSING_COMPLETION")
+    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        raise ValueError("MISSING_TIMEZONE")
+    result = int(parsed.timestamp() * 1000)
+    if result <= 0 or result > int(time.time() * 1000):
+        raise ValueError("INVALID_COMPLETION")
+    return result
+
+
+def run_report(run, token):
+    # attempt 固定：重跑不会把旧回调绑定到另一次执行的 jobs。
+    data = github_json(f"runs/{run['id']}/attempts/{run['run_attempt']}/jobs?per_page=100", token)
+    jobs = data.get("jobs")
+    if not isinstance(jobs, list) or not jobs or data.get("total_count") != len(jobs):
+        raise ValueError("INCOMPLETE_JOBS")
+    completed = max(completed_millis(job.get("completed_at")) for job in jobs)
+    conclusion = run.get("conclusion")
+    allowed = ALERT_WORTHY_CONCLUSIONS | RECOVERY_CONCLUSIONS | IGNORE_CONCLUSIONS
+    status = conclusion if conclusion in allowed else "unknown"
+    if status == "success" and any(job.get("conclusion") != "success" for job in jobs):
+        raise ValueError("INCOMPLETE_SUCCESS")
+    if status == "success" and run["name"] == "Sync Upstream and Build Loon Rules":
+        if {job.get("name") for job in jobs} != {"build-and-validate", "Cloudflare Pages deployment"}:
+            raise ValueError("INCOMPLETE_RELEASE")
+        pages = next(job for job in jobs if job["name"] == "Cloudflare Pages deployment")
+        outcomes = {step.get("name"): step.get("conclusion") for step in pages.get("steps", [])}
+        if any(outcomes.get(step) != "success" for step in (
+                "Deploy verified release to Cloudflare Pages", "Verify public Cloudflare Pages release")):
+            status = "unknown"  # 过期包被安全跳过，不等于本次网站成功发布。
+    failed_step = "generic"
+    for job in jobs:
+        if job.get("conclusion") in ALERT_WORTHY_CONCLUSIONS:
+            for step in job.get("steps", []):
+                if step.get("conclusion") in ALERT_WORTHY_CONCLUSIONS:
+                    candidate = step.get("name", "")
+                    # 未知名称绝不进入摘要；旧通知仍可保留安全步骤签名。
+                    failed_step = sanitize_text(candidate, 80) or "generic"
+                    break
+            if job.get("name") == "Cloudflare Pages deployment":
+                failed_step = "Cloudflare Pages - " + failed_step
+            break
+    reason = ("规则与网站更新检查通过" if run["name"] == "Sync Upstream and Build Loon Rules"
+              else "影子审计检查通过") if status == "success" else (
+              failure_reason(failed_step) if status in ALERT_WORTHY_CONCLUSIONS
+              else "本次执行未完成更新，状态待核实")
+    return {"status": status, "completedAt": completed, "reason": reason}, failed_step
+
+
+def workflow_runs(name, token, status="completed"):
+    filename = WORKFLOW_FILES[name][0]
+    data = github_json(f"workflows/{filename}/runs?branch=main&status={status}&per_page=100", token)
+    rows = data.get("workflow_runs")
+    if not isinstance(rows, list):
+        raise ValueError("INVALID_RUN_LIST")
+    return sorted((row for row in rows if trusted_run(row, name)), key=run_order, reverse=True)
+
+
+def collect_workflow_state(token, event_run):
+    """聚合当前历史，而非回调时间；查不到可信最新就不写任何状态。"""
+    snapshot = {}
+    recovery = False
+    current_step = None
+    stale = False
+    for name, (_, field) in WORKFLOW_FILES.items():
+        rows = workflow_runs(name, token)
+        if not rows:
+            raise ValueError("LATEST_UNAVAILABLE")
+        latest = rows[0]
+        report, step = run_report(latest, token)
+        successes = [row for row in rows if row.get("conclusion") == "success"]
+        if not successes:
+            successes = workflow_runs(name, token, "success")
+        last_success = None
+        for candidate in successes:
+            success_report = report if candidate["id"] == latest["id"] else run_report(candidate, token)[0]
+            if success_report["status"] == "success":
+                last_success = success_report["completedAt"]
+                break
+        report["lastSuccessAt"] = last_success
+        snapshot[field] = report
+        if event_run.get("name") == name:
+            if not trusted_run(event_run, name):
+                raise ValueError("UNTRUSTED_CALLBACK")
+            stale = (event_run["id"], event_run["run_attempt"]) != (latest["id"], latest["run_attempt"])
+            if not stale:
+                current_step = step
+                previous = next((row for row in rows[1:] if row.get("conclusion") not in IGNORE_CONCLUSIONS), None)
+                # runs 列表只留最新 attempt；跳过取消尝试，寻找前一个真实状态。
+                for attempt in range(latest["run_attempt"] - 1, 0, -1):
+                    candidate = github_json(f"runs/{latest['id']}/attempts/{attempt}", token)
+                    if not trusted_run(candidate, name) or candidate["id"] != latest["id"] or candidate["run_attempt"] != attempt:
+                        raise ValueError("INVALID_PREVIOUS_ATTEMPT")
+                    if candidate.get("conclusion") not in IGNORE_CONCLUSIONS:
+                        previous = candidate
+                        break
+                recovery = (report["status"] == "success" and previous is not None
+                            and trusted_run(previous, name) and run_order(previous) < run_order(latest)
+                            and previous.get("conclusion") in ALERT_WORTHY_CONCLUSIONS)
+    snapshot["observedAt"] = max(snapshot["rules"]["completedAt"], snapshot["shadow"]["completedAt"])
+    snapshot["lastRulesWebsiteSuccessAt"] = snapshot["rules"]["lastSuccessAt"]
+    snapshot["summary"] = "规则与网站：" + snapshot["rules"]["reason"] + "；影子审计：" + snapshot["shadow"]["reason"]
+    return snapshot, recovery, current_step, stale
+
+
+def send_notifyhub_state(url, key, snapshot):
+    if not url or not key:
+        return False
+    request = urllib.request.Request(url.rstrip("/") + "/api/v1/state",
+        data=json.dumps({"project": "loon-rules", "snapshot": snapshot}, ensure_ascii=False, allow_nan=False).encode("utf-8"),
+        headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"}, method="POST")
+    try:
+        with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:
+            data = json.loads(response.read(8192).decode("utf-8"))
+            return response.status == 200 and isinstance(data, dict) and data.get("ok") is True
+    except Exception:
+        return False
 
 def trusted_runtime_event():
     """Validate the actual Actions event before reading notification input."""
@@ -263,6 +445,9 @@ def send_notifyhub_message(
     level="error",
     run_url="",
     project="loon-rules",
+    incident_key=None,
+    resolved=False,
+    delivery_key=None,
 ):
     """
     通过个人统一通知中心 NotifyHub (POST /api/v1/notify) 发送通知。
@@ -285,6 +470,13 @@ def send_notifyhub_message(
         "title": safe_title or "Loon Rules 通知",
         "message": safe_message,
     }
+    if incident_key:
+        payload["incidentKey"] = incident_key
+    if delivery_key:
+        payload["deliveryKey"] = delivery_key
+    if resolved:
+        payload["resolved"] = True
+        payload["silent"] = True
     clean_url = sanitize_text(run_url, 500)
     if clean_url.startswith("http://") or clean_url.startswith("https://"):
         payload["url"] = clean_url
@@ -310,7 +502,11 @@ def send_notifyhub_message(
                 try:
                     resp_json = json.loads(resp_body)
                 except Exception:
-                    resp_json = {}
+                    return False, "DELIVERY_UNCERTAIN"
+
+                if (not isinstance(resp_json, dict) or type(resp_json.get("ok")) is not bool
+                        or resp_json.get("deliveryUncertain") is True):
+                    return False, "DELIVERY_UNCERTAIN"
 
                 if status_code == 200 and resp_json.get("ok") is True:
                     print("[✓] NotifyHub 通知发送成功 (ok=true)")
@@ -320,10 +516,12 @@ def send_notifyhub_message(
                     err_code = raw_code if type(raw_code) is int and 100 <= raw_code <= 599 else "UNKNOWN"
                     last_error_code = f"API_ERROR_{err_code}"
                     print(f"[!] 尝试 {attempt}/{MAX_RETRY_ATTEMPTS} NotifyHub 响应异常 (状态码: {err_code})")
-                    time.sleep(attempt * 1.0)
+                    return False, "DELIVERY_UNCERTAIN"
         except urllib.error.HTTPError as e:
             last_error_code = f"HTTP_{e.code}"
             print(f"[!] 尝试 {attempt}/{MAX_RETRY_ATTEMPTS} NotifyHub HTTP 状态码: {e.code}")
+            if e.code == 504:
+                return False, "DELIVERY_UNCERTAIN"
             if e.code == 429:
                 wait_sec = 2
                 try:
@@ -331,6 +529,8 @@ def send_notifyhub_message(
                     if isinstance(err_body, bytes):
                         err_body = err_body.decode("utf-8", errors="replace")
                     err_json = json.loads(err_body)
+                    if isinstance(err_json, dict) and err_json.get("deliveryUncertain") is True:
+                        return False, "DELIVERY_UNCERTAIN"
                     retry_after_param = err_json.get("retryAfter")
                     if retry_after_param is not None:
                         wait_sec = parse_retry_after(retry_after_param)
@@ -344,11 +544,10 @@ def send_notifyhub_message(
                 # 客户端参数或鉴权明确失败，不盲目重试
                 return False, f"CLIENT_ERROR_HTTP_{e.code}"
             else:
-                time.sleep(attempt * 1.0)
+                return False, "DELIVERY_UNCERTAIN"
         except Exception:
-            last_error_code = "NETWORK_TRANSPORT_ERROR"
-            print(f"[!] 尝试 {attempt}/{MAX_RETRY_ATTEMPTS} NotifyHub 网络传输异常")
-            time.sleep(attempt * 1.0)
+            # 请求可能已送达；不能通过重试制造重复通知。
+            return False, "DELIVERY_UNCERTAIN"
 
     return False, f"FAILED_AFTER_RETRIES_{last_error_code}"
 
@@ -401,6 +600,14 @@ class AlertDeduplicator:
             "last_sent_iso": datetime.now(timezone.utc).isoformat()
         }
 
+    def delivery_status(self, key):
+        entry = self.state.get(key)
+        return entry.get("delivery") if isinstance(entry, dict) else None
+
+    def mark_delivery(self, key, status):
+        # unknown 不是已送达，不写 last_sent_*；同一源执行不自动重发。
+        self.state[key] = {"delivery": status}
+
     def clear(self, alert_key):
         """解除故障抑制（恢复正常）"""
         if alert_key in self.state:
@@ -421,7 +628,12 @@ def build_alert_message(event_type, context):
     run_url = sanitize_text(context.get("run_url", ""), 200)
     conclusion = sanitize_text(context.get("conclusion", "failure"), 50)
     custom_desc = sanitize_text(context.get("description", ""), 300)
-    now_str = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+    if event_type in ("test", "decision"):
+        now_str = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+    else:
+        completed_at = context.get("completed_at_ms")
+        now_str = (datetime.fromtimestamp(completed_at / 1000, timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+                   if type(completed_at) in (int, float) and completed_at > 0 else "执行完成时间待核实")
 
     if event_type == "test":
         return (
@@ -442,19 +654,17 @@ def build_alert_message(event_type, context):
     else:  # workflow_failure
         if failed_step.startswith("Cloudflare Pages - "):
             title = "网站部署异常"
-            detail = "Cloudflare 网站更新未完成；规则发布结果请查看独立的规则检查任务。"
         elif workflow_name == "Sync Upstream and Build Loon Rules":
             title = "规则更新异常"
-            detail = "规则构建、测试或发布检查未完成，请核对失败步骤。"
         else:
             title = "工作流异常告警"
-            detail = "流水线执行未完全通过，请核验门禁与健康状态"
         step_line = f"\n• 失败步骤: {failed_step}" if failed_step else ""
+        result_label = {"failure": "失败", "timed_out": "执行超时", "action_required": "需要处理"}.get(conclusion, "状态待核实")
         return (
             f"🚨 [Loon Rules {title}]\n"
             f"• 流水线: {workflow_name}\n"
-            f"• 结果: {conclusion}{step_line}\n"
-            f"• 详情: {custom_desc or detail}\n"
+            f"• 结果: {result_label}{step_line}\n"
+            f"• 详情: {custom_desc or failure_reason(failed_step)}\n"
             f"• 时间: {now_str}\n"
             f"• 链接: {run_url}"
         )
@@ -517,32 +727,87 @@ def main():
     alert_key = f"{base_wf}::{step_tag}"
 
     conclusion_lower = args.conclusion.lower().strip()
+    state_ok = True
+    recovery = False
+    recovery_key = None
+    delivery_key = None
 
     if args.event_type == "workflow_run":
+        # 真实 Actions 回调必须取最新元数据，合成/旧兼容调用不访问网络。
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            state_ok = False
+            try:
+                with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as source:
+                    event_run = json.load(source)["workflow_run"]
+                scope = WORKFLOW_FILES[event_run["name"]][1]
+                kind = "recovery" if event_run.get("conclusion") == "success" else "failure"
+                delivery_key = f"loon:{scope}:{event_run['id']}:{event_run['run_attempt']}:{kind}"
+                snapshot, recovery, actual_step, stale = collect_workflow_state(os.environ["GH_TOKEN"], event_run)
+                state_ok = send_notifyhub_state(notify_hub_url, notify_hub_key, snapshot)
+                if stale:
+                    print("[*] 旧回调仅同步最新状态，不发送过时通知。")
+                    sys.exit(0 if state_ok else 1)
+                # 不信任单独传入的 conclusion/step，使用受信回调与固定 jobs 元数据。
+                conclusion_lower = event_run.get("conclusion", "").lower()
+                args.failed_step = actual_step or "generic"
+                context.update(failed_step=args.failed_step, conclusion=conclusion_lower,
+                               completed_at_ms=snapshot[scope]["completedAt"])
+                step_tag = sanitize_text(args.failed_step, 40)
+                alert_key = f"{base_wf}::{step_tag}"
+                recovery_key = f"recovery::{base_wf}::{event_run['id']}::{event_run['run_attempt']}"
+            except Exception:
+                print("[!] 最新执行报告暂无法核实，未上报状态或推测恢复。")
+        incident_key = "loon-rules:" + WORKFLOW_FILES.get(args.workflow_name, ("", "unknown"))[1]
         # 恢复事件判断：若成功，解除该工作流下所有步骤去重抑制
         if conclusion_lower in RECOVERY_CONCLUSIONS:
+            if not state_ok:
+                print("[!] 执行状态未确认上报，保留故障账本。")
+                sys.exit(1)
+            if recovery and dedup.delivery_status(delivery_key) == "unknown":
+                print("[!] 恢复通知投递未知，不自动重发；需核实实际收件。")
+                sys.exit(1)
+            if recovery and not dedup.should_suppress(recovery_key, suppression_hours=24 * 365):
+                success, reason = send_notifyhub_message(notify_hub_url, notify_hub_key,
+                    "更新已恢复", "规则与网站更新已恢复" if args.workflow_name == "Sync Upstream and Build Loon Rules"
+                    else "影子审计已恢复", level="success", run_url=args.run_url,
+                    incident_key=incident_key, resolved=True, delivery_key=delivery_key)
+                if not success:
+                    if reason == "DELIVERY_UNCERTAIN":
+                        dedup.mark_delivery(delivery_key, "unknown")
+                        if not dedup.save():
+                            print("[!] 投递未知账本未能保存。")
+                    print("[!] 恢复通知未确认送达，保留故障抑制。")
+                    sys.exit(1)
+                dedup.mark_sent(recovery_key)
+                dedup.mark_delivery(delivery_key, "sent")
             print(f"[*] 工作流 {base_wf} 执行成功，静默并解除该工作流相关抑制。")
             dedup.clear_workflow(base_wf)
             saved = dedup.save()
             if not saved and args.dedup_state_file:
                 print("[!] 警告: 去重账本状态保存失败")
                 sys.exit(1)
-            sys.exit(0)
+            sys.exit(0 if state_ok else 1)
 
         # 忽略事件判断：主动取消或跳过不发告警
         if conclusion_lower in IGNORE_CONCLUSIONS:
             print(f"[*] 工作流状态为 {conclusion_lower}，跳过发送。")
-            sys.exit(0)
+            sys.exit(0 if state_ok else 1)
 
         # 仅对真正异常告警 (failure, timed_out, action_required 等)
         if conclusion_lower not in ALERT_WORTHY_CONCLUSIONS:
             print(f"[*] 状态 {conclusion_lower} 非关键告警类别，跳过发送。")
-            sys.exit(0)
+            sys.exit(0 if state_ok else 1)
 
         # 检查是否受 24h 去重抑制
+        if delivery_key and dedup.delivery_status(delivery_key) == "unknown":
+            print("[!] 本次故障通知投递未知，不自动重发；需核实实际收件。")
+            sys.exit(1)
+        if delivery_key and dedup.delivery_status(delivery_key) == "sent":
+            print("[*] 同一执行故障通知已确认送达，不重复发送。")
+            sys.exit(0 if state_ok else 1)
         if dedup.should_suppress(alert_key, suppression_hours=args.suppression_hours):
             print(f"[*] 故障 [{alert_key}] 处于 {args.suppression_hours}h 抑制期内，跳过重复通知。")
-            sys.exit(0)
+            sys.exit(0 if state_ok else 1)
 
     # 2. 构造安全纯文本消息
     message_text = build_alert_message(args.event_type, context)
@@ -558,6 +823,8 @@ def main():
             level=level,
             run_url=args.run_url,
             project="loon-rules",
+            incident_key=incident_key if args.event_type == "workflow_run" else None,
+            delivery_key=delivery_key,
         )
     elif bot_token or chat_id:
         success, reason = send_telegram_message(bot_token, chat_id, message_text)
@@ -566,11 +833,17 @@ def main():
     if not success:
         print(f"❌ 消息发送失败: {reason}")
         # 失败不更新已送达状态，且显式退出失败
+        if delivery_key and reason == "DELIVERY_UNCERTAIN":
+            dedup.mark_delivery(delivery_key, "unknown")
+            if not dedup.save():
+                print("[!] 投递未知账本未能保存。")
         sys.exit(1)
 
     # 4. 成功后更新已送达去重状态（仅常规故障，test/decision 不写入故障去重）
     if args.event_type == "workflow_run":
         dedup.mark_sent(alert_key)
+        if delivery_key:
+            dedup.mark_delivery(delivery_key, "sent")
         saved = dedup.save()
         if not saved and args.dedup_state_file:
             print("[!] 警告: 去重状态更新未成功写入文件")
@@ -578,7 +851,7 @@ def main():
         print(f"[✓] 故障状态已更新至去重账本: [{alert_key}]")
 
     print("[✓] 通知流程执行完毕。")
-    sys.exit(0)
+    sys.exit(0 if state_ok else 1)
 
 if __name__ == "__main__":
     main()

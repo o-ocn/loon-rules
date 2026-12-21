@@ -75,7 +75,7 @@ jobs:
           fi
 
       - name: Restore Deduplication State Cache
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: .cache/alerts
           key: alert-suppression-${{ steps.cache_scope.outputs.scope }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -121,6 +121,7 @@ jobs:
 
       - name: Execute Telegram Notification Logic
         env:
+          GH_TOKEN: ${{ github.token }}
           NOTIFY_HUB_URL: ${{ secrets.NOTIFY_HUB_URL }}
           NOTIFY_HUB_KEY: ${{ secrets.NOTIFY_HUB_KEY }}
           INPUT_ACTION_TYPE: ${{ github.event.inputs.action_type }}
@@ -152,3 +153,11 @@ jobs:
               --dedup-state-file ".cache/alerts/state-${CACHE_SCOPE}.json" \
               --suppression-hours 24.0
           fi
+
+      # 发送未知时主逻辑非零退出，仍保存未知账本，避免重跑再次推送。
+      - name: Save Delivery and Deduplication State Cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/alerts
+          key: alert-suppression-${{ steps.cache_scope.outputs.scope }}-${{ github.run_id }}-${{ github.run_attempt }}
