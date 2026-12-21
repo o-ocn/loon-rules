@@ -302,8 +302,8 @@ class WorkflowStateTests(unittest.TestCase):
         response.status = 200
         response.__enter__.return_value = response
         cases = [
-            (urllib.error.HTTPError("https://" + private, 403, private, {}, io.BytesIO(private.encode())), None, "STATE_HTTP_ERROR status=403"),
-            (urllib.error.HTTPError("https://" + private, 504, private, {}, None), None, "STATE_HTTP_ERROR status=504"),
+            (urllib.error.HTTPError("https://" + private, 403, private, {}, io.BytesIO(private.encode())), None, "STATE_HTTP_ERROR status=403 code=UNCLASSIFIED"),
+            (urllib.error.HTTPError("https://" + private, 504, private, {}, None), None, "STATE_HTTP_ERROR status=504 code=UNCLASSIFIED"),
             (None, json.dumps({"ok": False, "error": private}).encode(), "STATE_RESPONSE_NOT_OK status=200"),
             (OSError(private), None, "STATE_EXCEPTION type=OSError"),
             (None, private.encode(), "STATE_EXCEPTION type=JSONDecodeError"),
@@ -316,6 +316,23 @@ class WorkflowStateTests(unittest.TestCase):
                 self.assertFalse(notify.send_notifyhub_state("https://hub.example", private, {}))
             request.assert_called_once()
             self.assertEqual(output.getvalue().strip(), "[!] " + expected)
+            self.assertNotIn(private, output.getvalue())
+
+    def test_http_error_code_is_bounded_and_whitelisted(self):
+        private = "private-secret-body-value"
+        allowed = ["INVALID_API_KEY", "PROJECT_DISABLED", "PROJECT_NOT_FOUND", "FORBIDDEN", "UNAUTHORIZED", "INVALID_OBSERVATION"]
+        cases = [(json.dumps({"code": code, "error": private}).encode(), code) for code in allowed]
+        cases += [(json.dumps({"code": private, "error": private}).encode(), "UNCLASSIFIED"),
+                  (json.dumps({"code": {"secret": private}}).encode(), "UNCLASSIFIED"),
+                  (private.encode(), "UNCLASSIFIED"),
+                  ((" " * 8192 + json.dumps({"code": "FORBIDDEN"})).encode(), "UNCLASSIFIED")]
+        for body, expected in cases:
+            error = urllib.error.HTTPError("https://" + private, 403, private, {}, io.BytesIO(body))
+            output = io.StringIO()
+            with self.subTest(expected=expected), patch.object(notify.urllib.request, "urlopen", side_effect=error) as request, contextlib.redirect_stdout(output):
+                self.assertFalse(notify.send_notifyhub_state("https://hub.example", private, {}))
+            request.assert_called_once()
+            self.assertEqual(output.getvalue().strip(), "[!] STATE_HTTP_ERROR status=403 code=" + expected)
             self.assertNotIn(private, output.getvalue())
 
     def test_normal_success_only_reports(self):

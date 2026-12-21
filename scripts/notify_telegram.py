@@ -239,7 +239,17 @@ def send_notifyhub_state(url, key, snapshot):
             print(f"[!] STATE_RESPONSE_NOT_OK status={status}")
     except urllib.error.HTTPError as error:
         status = error.code if type(error.code) is int else 0
-        print(f"[!] STATE_HTTP_ERROR status={status}")
+        code = "UNCLASSIFIED"
+        try:
+            body = json.loads(error.read(8192).decode("utf-8"))
+            candidate = body.get("code") if isinstance(body, dict) else None
+            if isinstance(candidate, str) and candidate in {
+                    "INVALID_API_KEY", "PROJECT_DISABLED", "PROJECT_NOT_FOUND",
+                    "FORBIDDEN", "UNAUTHORIZED", "INVALID_OBSERVATION"}:
+                code = candidate
+        except Exception:
+            pass  # 只允许固定错误码，不回显正文、解析异常或动态 code。
+        print(f"[!] STATE_HTTP_ERROR status={status} code={code}")
     except Exception as error:
         kind = type(error).__name__
         safe_kind = kind if kind in {"URLError", "TimeoutError", "JSONDecodeError", "UnicodeDecodeError", "ValueError", "TypeError", "OSError"} else "OTHER"
