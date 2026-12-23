@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "last_updated": "2026-12-21T08:17:21.443354+00:00",
+  "last_updated": "2026-12-23T08:11:36.433299+00:00",
   "sources": {
     "blackmatrix7_china": {
       "name": "blackmatrix7-China",
@@ -15,9 +15,9 @@
     "loyalsoldier_direct": {
       "name": "Loyalsoldier-Direct",
       "url": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/direct.txt",
-      "last_synced_at": "2026-12-21T08:17:21.443354+00:00",
-      "content_hash": "974c1821dc2bb4dbed212e0710f011fa3e527550ef69f5987519e3948717a8f4",
-      "rule_count": 108153,
+      "last_synced_at": "2026-12-23T08:11:36.433299+00:00",
+      "content_hash": "da8def7d58c393ac80795cc6ec00086c7022a40b90ac6c03e2b3dd3ad9fbf976",
+      "rule_count": 108107,
       "used_cache": false,
       "consecutive_cache_count": 0,
       "status": "synced_shadow"
