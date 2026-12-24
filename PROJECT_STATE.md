@@ -18,6 +18,12 @@
 
 ## 二、当前状态与基线定型
 
+### 2026-12-25 · 手机家庭音乐库直连规则核验与 VPS 搬家包同步（公仓规则/代码零改动）
+
+- **家庭 XR30 旁路由协同与手机实机更新**：iPhone 16 Pro（静态 IP `192.168.50.132`）刻意不加入家庭 `CMCC XR30` 旁路由白名单，继续全天候运行 Loon 规则模式防双重代理；手机生效配置 `自用配置.lcf` 的 `[Rule]` 顶部（`index: 0`）已新增 `DOMAIN,music.o-ous.com,DIRECT`（经 `loon-ios` MCP 实机核验生效），确保内外网听家中 XR30 音乐库（Primuse 猿音）直连不绕路、不耗机场流量。
+- **VPS 搬家包防漂移同步与三端复验**：通过 `loon-ios` MCP 拉取最新 `自用配置.lcf` 并剥离 `[Mitm]` `ca-p12`/`ca-passphrase`（`154` 行、`12,289 B`，SHA256 `3f1199787eccd3d8a15baad7e661f3ff6dce3798611f96ebedfb7cc1ebc197d6`），脱敏差异核验相对 12-24 旧版（`153` 行、`12,259 B`）仅在 `[Rule]` 顶部新增 `+DOMAIN,music.o-ous.com,DIRECT` 1 行；旧版备份至 `VMISS-TRI:/root/loon_conf_backups/loon.conf.bak_20261225_pre_music_direct`（SHA256 `a9e0d2bcb9bbcbe7...`），原子写入 `/srv/sub/<token>/loon.conf`，实测磁盘、本机 `127.0.0.1:18080` 与公网 `https://loon.rules.o-ous.com/sub/<token>/loon.conf` 均返回 `HTTP 200` 且 SHA256 严格一致，`loon.txt`（`2,012 B`，SHA256 `983b33128e32593f...`）零改动。
+- **边界与恢复起点**：公开仓库 `.lsr` / `.lpx` / Functions / 门户代码零改动（沿代码基线 `e4f202a`，文档提交带 `[skip ci]`）；不改动 Hub 地图索引。恢复办法：文档回退起点 `f0f790e`；VPS 搬家包可由 `/root/loon_conf_backups/loon.conf.bak_20261225_pre_music_direct` 还原。
+
 ### 2026-12-24 · Loon 3.5.5 原生 MCP 双端接入、两轮实机联合体检与 GLaDOS 退场收尾（公仓规则/代码零改动）
 
 - **重大诊断升级与双端接入验收**：手机端 Loon 升级至 App Store 正式版 `3.5.5 (1037)`，开启原生 MCP 服务（`loon 1.0.1`，Streamable HTTP `2025-03-26`，开放 **130 项原生工具**）。已完成本机 **Antigravity**（`~/.gemini/config/mcp_config.json`）与 **Codex**（`~/.codex/config.toml`，`codex mcp list` 核验 `enabled / Bearer token`）双端接入（局域网 HTTP + Bearer 认证，密钥绝不入库）；并在家庭华硕主路由（`TUF-BE6500`）为 iPhone 16 Pro 绑定静态 DHCP 固定 IP（`dnsmasq` 实机生效），防止路由重启漂移断连。已将「只读优先取证、写操作先给回退方案、严守 `[Remote Proxy]` 脱敏边界、VPS 差异同步防漂移」浓缩沉淀入 [`AGENTS.md`](AGENTS.md)。
@@ -410,7 +416,7 @@
 
 ### 1. 常用服务专项发布后的日常观察（不要求逐App抓包）
 
-- **2026-12-24 Loon 3.5.5 MCP 诊断通道、GLaDOS 退场与下一阶段可选微调**：本机 Antigravity 与 Codex 均已接入 `loon-ios` MCP（130 工具），家庭主路由已绑定 iPhone 静态 DHCP，`nodecheck.lpx` 已停用、`GLaDOS` 已手动删除，且最新脱敏版 `loon.conf`（`153` 行、`12,259 B`，SHA256 `a9e0d2bcb9bbcbe7...`）已同步至 `VMISS-TRI`。日常与下一阶段留存项：① 手机「设置 → MCP」平时建议关闭写权限仅留只读，iPhone 家庭 Wi-Fi 的「私有无线局域网地址」保持「固定」不切「轮换」；② 两项经联合复审定为**按需可选、本阶段暂缓**的轻改动留待下一阶段按需决定——(a) 在 `[Mitm]` 添加 3 条排除规则（`-creditcardapp.bankcomm.com`、`-ccmsupport-sz.tenpay.com`、`-m.qianbao.qq.com`）避开金融/钱包类 HTTPS 解密，(b) 将 `HK Test`/`JP Test`/`US Test`/`Final` 的测速间隔从 `60` 秒调至 `300` 秒以省电降噪；③ `DoH parser response failed` 与 `1.1.1.1` 纯 UDP 偶发 3 秒样本均仅在出现真实卡顿或持续解析失败时再同窗口取证排查，不主动折腾 DNS。
+- **2026-12-24~25 Loon 3.5.5 MCP 诊断通道、GLaDOS 退场、音乐库直连与下一阶段可选微调**：本机 Antigravity 与 Codex 均已接入 `loon-ios` MCP（130 工具），家庭主路由已绑定 iPhone 静态 DHCP（不加入 XR30 旁路由白名单防双重代理），`nodecheck.lpx` 已停用、`GLaDOS` 已手动删除，手机 `[Rule]` 顶部已增 `DOMAIN,music.o-ous.com,DIRECT`，且最新脱敏版 `loon.conf`（`154` 行、`12,289 B`，SHA256 `3f1199787eccd3d8...`）已于 2026-12-25 原子同步至 `VMISS-TRI`。日常与下一阶段留存项：① 手机「设置 → MCP」平时建议关闭写权限仅留只读，iPhone 家庭 Wi-Fi 的「私有无线局域网地址」保持「固定」不切「轮换」；② 两项经联合复审定为**按需可选、本阶段暂缓**的轻改动留待下一阶段按需决定——(a) 在 `[Mitm]` 添加 3 条排除规则（`-creditcardapp.bankcomm.com`、`-ccmsupport-sz.tenpay.com`、`-m.qianbao.qq.com`）避开金融/钱包类 HTTPS 解密，(b) 将 `HK Test`/`JP Test`/`US Test`/`Final` 的测速间隔从 `60` 秒调至 `300` 秒以省电降噪；③ `DoH parser response failed` 与 `1.1.1.1` 纯 UDP 偶发 3 秒样本均仅在出现真实卡顿或持续解析失败时再同窗口取证排查，不主动折腾 DNS。
 - **2026-12-09 多开微信表情单域名 `real-ip` 观察**：手机私人配置保持 `prefer-v4 + ipv6-vif=auto` 并仅加 `real-ip = emoji.qpic.cn` 后，所有者反馈表情速度明显变快，且脱敏版 `loon.conf` 已托管至 `VMISS-TRI` 私有订阅入口。继续日常观察稳定性（不扩大 `real-ip` 名单、不改公开规则库）；若后续复发或无效，先回退该行再针对 `Block_HTTPDNS` 做独立短时对照，或按复审结论补采 45–60 秒同周期抓包定位底层根因。
 - **2026-12-05 抖音观察**：手机按需启用 IPv6 后，所有者反馈视频目前基本正常。继续日常使用，有稳定复发时采用第二节的 USB 短采与同期日志流程。
 - **2026-10-28 本阶段下一步**：工程阶段已收束，不继续设计或批量补规则。手机更新原Apple-Direct规则后正常使用；若门铃再次卡顿，先区分同局域网/远程与关闭Loon的同网对照，再核对未经过FINAL过滤的实际媒体连接，不先改DNS、QUIC或STUN。接收导出配置的旧手机需满足新版Script的最低版本要求，升级后导入成功与否仍未反馈；无需为该兼容问题改公共规则。当时抖音拖动与 App Store 头像页/刷新慢作为独立问题跟进。抖音当前情况见本节 2026-12-05 记录。
