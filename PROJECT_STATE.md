@@ -18,20 +18,18 @@
 
 ## 二、当前状态与基线定型
 
-### 2026-12-24 · Loon 3.5.5 原生 MCP 接入验收与真机全量配置体检（重大诊断能力升级，公仓代码零改动）
+### 2026-12-24 · Loon 3.5.5 原生 MCP 双端接入、两轮实机联合体检与 GLaDOS 退场收尾（公仓规则/代码零改动）
 
-- **重大升级与接入验收**：手机端 Loon 升级至 App Store 正式版 `3.5.5 (1037)`，正式开启原生 MCP 服务（`loon 1.0.1`，Streamable HTTP 协议 `2025-03-26`，开放 **130 项原生工具**）。已通过 `agy mcp add` 在本机 Antigravity 全局配置（`~/.gemini/config/mcp_config.json`，绝不入库）登记 `loon-ios`（局域网 HTTP + Bearer 认证），端到端协议握手与 21+ 项只读诊断接口一次性验收通过；实测验证 Loon 内置**配置脱敏**生效（`loon_profile_get` 返回的 `[Mitm]` `ca-p12` 与 `ca-passphrase` 全量替换为星号掩码）。
-- **排错工作流升级**：后续遇到 App 卡顿、分流异常或 DNS 疑难，**不再需要手动翻找请求记录、导出日志或插线 USB 抓包**，优先直接调用 `loon-ios` MCP 只读诊断工具（`loon_request_list`、`loon_request_diagnose`、`loon_request_analyze`、`loon_dns_query`、`loon_dns_benchmark`、`loon_rule_match`、`loon_log_get`、`loon_general_get`、`loon_dns_status`）实时取证。
-- **首次 MCP 真机全量只读体检结论（总体健康，零修改手机配置）**：
-  - **运行与规则引擎**：当前生效配置 `自用配置.lcf`（`rule` + `tun_only`，日志等级 `warning`），新规则引擎内存占用仅 **18.64 MB**（峰值 `20.61 MB` / 余量 `31.36 MB`）；19 个分流订阅全部启用并已同步最新缓存，活跃总规则 **24,884 条**；11 个策略组与 3 个在用节点订阅正常运行。
-  - **DNS 分流与既有修复核验**：`ip-mode = prefer-v4`、`ipv6-vif = auto` 与 `real-ip = emoji.qpic.cn` 均正常生效；实时 `loon_dns_query` / `loon_dns_benchmark` 验证国内域名（`www.baidu.com`、`emoji.qpic.cn`）精准命中 `Loon-China-DNS.lpx` 走 `https://223.5.5.5/dns-query`，海外域名（`api.openai.com`）精准走 `https://cloudflare-dns.com/dns-query`（实测延迟约 `53–56 ms`）。
-  - **流量与拦截核查**：留存 635 条请求中 **MitM 失败 0 次**；高频拦截（`vcards.metowolf.com`、`m.hotmail.com`）经 `loon_request_diagnose` 确认为正常的代理防 QUIC 拦截回退 TCP（`FINAL,Final(Block QUIC)`）；`gateway.icloud.com` 高持续时长经核实建连仅 `48 ms`，属正常 HTTP/2 长连接保持。
-  - **3 项轻微非阻塞观察项（未擅自改动）**：① 近 2 小时日志出现 78 次 `cloudflare-dns.com` DoH 响应解析告警（同期阿里 DoH 仅 7 次），多伴随切网或个别 HK 节点测速偶发失败，单次实时测速正常（`53 ms`），后续持续观察；② 插件列表中同时启用两款同名「节点检测工具」（`rucu6/nodecheck.lpx` 与 `kelee/Node_detection_tool.lpx`），按需保留其一即可；③ 第三方去广告插件内存在 1 条引用未定义策略 `PROXY` 的规则（`DOMAIN,bsbsb.top,PROXY`），不影响正常使用。
-- **后续协同落实（同日完成）**：
-  - **跨 AI 联合会诊与护栏沉淀**：已调用 DSH（`linux-do / gpt-6.3-astra`，只读）联合复核当前配置与 MCP 工作流，一致确认暂不改动 DNS/`real-ip`/`prefer-v4 + ipv6-vif=auto`，并将「只读优先取证、写操作先给回退方案、严守 `[Remote Proxy]` 脱敏边界、VPS 差异同步防漂移」浓缩写入 [`AGENTS.md`](AGENTS.md)。
-  - **双端接入与防断连加固**：除 Antigravity 外，已同步将 `loon-ios` 接入本机 Codex（`~/.codex/config.toml`，`codex mcp list` 核验 `enabled / Bearer token`）；并在家庭华硕主路由（`TUF-BE6500`）为 iPhone 16 Pro 绑定静态 DHCP 固定 IP（`dnsmasq` 实机生效），防止路由器重启漂移断连。
-  - **重复插件停用与 VPS 搬家包同步**：经所有者授权，通过 MCP 停用重复的 `rucu6.pages.dev/Plugins/nodecheck.lpx`（保留 `kelee` 版 `Node_detection_tool.lpx`，随时可逆）；随后拉取最新配置（154 行、`12,553 B`，含 `Telegram -> HK`、`Siri.LLM.lpx` 与停用项），剥离 `[Mitm]` 掩码字段并差异核对后原子同步至 `VMISS-TRI` `/srv/sub/<token>/loon.conf`，实测本机 `18080` 与公网 `loon.rules.o-ous.com/sub/<token>/loon.conf` 均返回 `HTTP 200` 且 SHA256 完全一致，`loon.txt` 零改动。
-- **边界与公仓状态**：本次公开仓库 `.lsr` / `.lpx` / Functions 代码零改动，仅记录状态文档与 `AGENTS.md` MCP 护栏（提交带 `[skip ci]`）；不改动 Hub 地图索引。
+- **重大诊断升级与双端接入验收**：手机端 Loon 升级至 App Store 正式版 `3.5.5 (1037)`，开启原生 MCP 服务（`loon 1.0.1`，Streamable HTTP `2025-03-26`，开放 **130 项原生工具**）。已完成本机 **Antigravity**（`~/.gemini/config/mcp_config.json`）与 **Codex**（`~/.codex/config.toml`，`codex mcp list` 核验 `enabled / Bearer token`）双端接入（局域网 HTTP + Bearer 认证，密钥绝不入库）；并在家庭华硕主路由（`TUF-BE6500`）为 iPhone 16 Pro 绑定静态 DHCP 固定 IP（`dnsmasq` 实机生效），防止路由重启漂移断连。已将「只读优先取证、写操作先给回退方案、严守 `[Remote Proxy]` 脱敏边界、VPS 差异同步防漂移」浓缩沉淀入 [`AGENTS.md`](AGENTS.md)。
+- **排错工作流升级**：后续遇到 App 卡顿、分流异常或 DNS 疑难，**不再需要手动翻找请求记录、导出日志或插线 USB 抓包**，优先调用 `loon-ios` MCP 只读工具（`loon_request_list`、`loon_request_diagnose`、`loon_dns_query`、`loon_dns_benchmark`、`loon_rule_match`、`loon_log_get` 等）实时取证；已实测 `loon_profile_get` 内置遮罩 `[Mitm]` `ca-p12`/`ca-passphrase`，但不遮罩 `[Remote Proxy]` 订阅 URL，对外会诊必须先脱敏。
+- **两轮实机体检 + DSH（`linux-do / gpt-6.3-astra`）只读联合复审结论与实际落地**：
+  - **已核实执行并复验**：
+    1. **停用重复节点插件**：经授权通过 MCP 停用 `rucu6.pages.dev/Plugins/nodecheck.lpx`（保留分工不同的 `kelee/Node_detection_tool.lpx` 解锁检测与 `Roddy-D/iptest.lpx` IP 质量查询，随时可逆）。
+    2. **彻底移除已退场订阅 `GLaDOS`**：实测发现已从桌面端 Clash 退场的 `GLaDOS` 仍在手机启用，其 26 个节点（实测延迟 `808–1559 ms`）混入 `JP`/`US`/`AI`/`JP Test`/`US Test` 并拖慢自动测速；所有者手动删除后已通过 MCP 实机复验清零——当前仅保留 **2 个在用节点订阅**（`FlowerCloud` + `Vmiss`，`素心 Network` 禁用留存），策略组规模收敛为 `All` `122→96`、`JP`/`JP Test` `19→12`、`US`/`US Test`/`AI` `27→20`，`AI` 当前命中 `US-VMISS-TRI-V6`，`Final` 指向 `HK Test`。
+    3. **实机健康基线复验**：生效配置 `自用配置.lcf`（`rule` + `tun_only`，日志等级 `warning`）；19 个远端分流订阅全部缓存正常，活跃总规则 **24,884 条**；隧道内存 **19.92 MB**（峰值 `23.61 MB` / 余量 `30.08 MB`）；累计 `3,208` 连接（`2,218` 直连 / `845` 代理 / `145` 拒绝），MitM 失败 `0` 次；`ip-mode = prefer-v4`、`ipv6-vif = auto`、`real-ip = emoji.qpic.cn` 均保持原状生效；实时 DoH 基准测速健康（Cloudflare `51–62 ms`、阿里 `22–77 ms`）。
+    4. **VPS 搬家包原子同步与回读核验**：从实机拉取删除 `GLaDOS` 后的配置并剥离 `[Mitm]` 掩码字段（`153` 行、`12,259 B`，SHA256 `a9e0d2bcb9bbcbe7edc960e4a6b0c2a15eaf7d97b022bdd4f7991f68baca9dd5`），差异核验相对上一版 `154` 行（`12,553 B`）仅减少 `-GLaDOS` 1 行；旧版备份至 `VMISS-TRI:/root/loon_conf_backups/loon.conf.bak_20261224_pre_rm_glados`（Web 根目录外），原子更新 `/srv/sub/<token>/loon.conf`，实测磁盘与公网 `https://loon.rules.o-ous.com/sub/<token>/loon.conf` 均 `HTTP 200` 且 SHA256 严格一致，`loon.txt`（`2,012 B`）零改动。
+  - **联合复审确认暂不处理（无真实故障证据，遵循“稳定优先、不为清日志大改”）**：① `DoH parser response failed`（同窗口阿里 89 次 / Cloudflare 16 次，但双 DoH 实测 22–62 ms 健康，仅持续观察；`1.1.1.1` 纯 UDP 偶发 `3001 ms` 样本亦仅列观察）；② `Bilibili_remove_ads.lpx` 单条 `DOMAIN,bsbsb.top,PROXY`（全库唯一悬空 `PROXY` 引用，`DNS防泄露` 已实测映射至 `Final`，且该域名当前请求数为 `0`）；③ `api.xsj.wasu.tv` 上游 `NO_ANSWER`、单次 `wps.apple.com` 客户端主动关闭、部分 Apple/字节域名落入 `FINAL`、`Apple Push` 引用手动组、已禁用 `素心 Network`、10 个插件间重复 MitM 域名、`e.crashlynatics.com`、`95.161.76.100/31` 及正常防 QUIC 拦截（`Block QUIC`）。
+- **边界、恢复起点与公仓状态**：公开仓库 `.lsr` / `.lpx` / Functions / 门户代码零改动（无新 Release/Tag，文档收尾提交带 `[skip ci]`）；不改动 Hub 地图索引（项目类型/路径/阶段未变）。恢复办法：文档侧回退起点为 `d54738c`（代码侧仍沿 `e4f202a`）；VPS 侧可由 `/root/loon_conf_backups/loon.conf.bak_20261224_pre_rm_glados` 还原；手机侧可随时重新启用 `nodecheck.lpx` 或重新导入订阅。
 
 ### 2026-12-21 · NotifyHub 规则执行历史与明确恢复
 
@@ -412,7 +410,7 @@
 
 ### 1. 常用服务专项发布后的日常观察（不要求逐App抓包）
 
-- **2026-12-24 Loon 3.5.5 MCP 诊断通道与轻微项观察**：本机 Antigravity 与 Codex 均已接入 `loon-ios` MCP（130 工具），且家庭主路由已绑定 iPhone 静态 DHCP，后续排错严格按 `AGENTS.md` 走只读 MCP 实时取证。日常顺带观察：① 手机「设置 → MCP」平时建议关闭写权限仅留只读，且 iPhone 家庭 Wi-Fi 的「私有无线局域网地址」保持为「固定」不切「轮换」；② 若后续偶发海外首包偏慢或 DoH 告警伴随真实解析失败，再用 MCP 同窗口取证复核 `cloudflare-dns.com`；③ 手机 `loon.conf` 已于 2026-12-24 脱敏同步至 VPS（`12,553 B`），后续有较大插件/规则变动时再按需差异同步。
+- **2026-12-24 Loon 3.5.5 MCP 诊断通道、GLaDOS 退场与下一阶段可选微调**：本机 Antigravity 与 Codex 均已接入 `loon-ios` MCP（130 工具），家庭主路由已绑定 iPhone 静态 DHCP，`nodecheck.lpx` 已停用、`GLaDOS` 已手动删除，且最新脱敏版 `loon.conf`（`153` 行、`12,259 B`，SHA256 `a9e0d2bcb9bbcbe7...`）已同步至 `VMISS-TRI`。日常与下一阶段留存项：① 手机「设置 → MCP」平时建议关闭写权限仅留只读，iPhone 家庭 Wi-Fi 的「私有无线局域网地址」保持「固定」不切「轮换」；② 两项经联合复审定为**按需可选、本阶段暂缓**的轻改动留待下一阶段按需决定——(a) 在 `[Mitm]` 添加 3 条排除规则（`-creditcardapp.bankcomm.com`、`-ccmsupport-sz.tenpay.com`、`-m.qianbao.qq.com`）避开金融/钱包类 HTTPS 解密，(b) 将 `HK Test`/`JP Test`/`US Test`/`Final` 的测速间隔从 `60` 秒调至 `300` 秒以省电降噪；③ `DoH parser response failed` 与 `1.1.1.1` 纯 UDP 偶发 3 秒样本均仅在出现真实卡顿或持续解析失败时再同窗口取证排查，不主动折腾 DNS。
 - **2026-12-09 多开微信表情单域名 `real-ip` 观察**：手机私人配置保持 `prefer-v4 + ipv6-vif=auto` 并仅加 `real-ip = emoji.qpic.cn` 后，所有者反馈表情速度明显变快，且脱敏版 `loon.conf` 已托管至 `VMISS-TRI` 私有订阅入口。继续日常观察稳定性（不扩大 `real-ip` 名单、不改公开规则库）；若后续复发或无效，先回退该行再针对 `Block_HTTPDNS` 做独立短时对照，或按复审结论补采 45–60 秒同周期抓包定位底层根因。
 - **2026-12-05 抖音观察**：手机按需启用 IPv6 后，所有者反馈视频目前基本正常。继续日常使用，有稳定复发时采用第二节的 USB 短采与同期日志流程。
 - **2026-10-28 本阶段下一步**：工程阶段已收束，不继续设计或批量补规则。手机更新原Apple-Direct规则后正常使用；若门铃再次卡顿，先区分同局域网/远程与关闭Loon的同网对照，再核对未经过FINAL过滤的实际媒体连接，不先改DNS、QUIC或STUN。接收导出配置的旧手机需满足新版Script的最低版本要求，升级后导入成功与否仍未反馈；无需为该兼容问题改公共规则。当时抖音拖动与 App Store 头像页/刷新慢作为独立问题跟进。抖音当前情况见本节 2026-12-05 记录。
@@ -521,7 +519,7 @@
 * **运行环境**：PowerShell, Python 3.12+, Node.js 20+
 * **主工作区路径**：`E:\Document\AI-Workspace\Gemini\loon-rules`
 * **版本控制**：Git（GitHub 远程公开仓库 `o-ocn/loon-rules`，分支 `main`）
-* **最后更新**：2026-12-24（完成 Loon 3.5.5 原生 MCP 接入验收与首次真机全量只读配置体检，详见第二节。）
+* **最后更新**：2026-12-24（完成 Loon 3.5.5 原生 MCP 双端接入、两轮实机联合体检、停用重复插件与删除 GLaDOS 后的实机复验及 VPS 搬家包同步收尾，详见第二节。）
 
   * **2026-10-09 DNS 迁移与 2026-10-13 Telegram 实施阶段记录（历史实施时点；最终验收见第二节）**：
     - 新增 `.github/workflows/notify-exceptions.yml` 与 `scripts/notify_telegram.py`，支持 `workflow_run completed` 监听（仅限本仓库 main push/schedule/workflow_dispatch，排除 fork/PR/其他分支/主动取消）；
