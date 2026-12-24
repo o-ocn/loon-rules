@@ -18,6 +18,17 @@
 
 ## 二、当前状态与基线定型
 
+### 2026-12-24 · Loon 3.5.5 原生 MCP 接入验收与真机全量配置体检（重大诊断能力升级，公仓代码零改动）
+
+- **重大升级与接入验收**：手机端 Loon 升级至 App Store 正式版 `3.5.5 (1037)`，正式开启原生 MCP 服务（`loon 1.0.1`，Streamable HTTP 协议 `2025-03-26`，开放 **130 项原生工具**）。已通过 `agy mcp add` 在本机 Antigravity 全局配置（`~/.gemini/config/mcp_config.json`，绝不入库）登记 `loon-ios`（局域网 HTTP + Bearer 认证），端到端协议握手与 21+ 项只读诊断接口一次性验收通过；实测验证 Loon 内置**配置脱敏**生效（`loon_profile_get` 返回的 `[Mitm]` `ca-p12` 与 `ca-passphrase` 全量替换为星号掩码）。
+- **排错工作流升级**：后续遇到 App 卡顿、分流异常或 DNS 疑难，**不再需要手动翻找请求记录、导出日志或插线 USB 抓包**，优先直接调用 `loon-ios` MCP 只读诊断工具（`loon_request_list`、`loon_request_diagnose`、`loon_request_analyze`、`loon_dns_query`、`loon_dns_benchmark`、`loon_rule_match`、`loon_log_get`、`loon_general_get`、`loon_dns_status`）实时取证。
+- **首次 MCP 真机全量只读体检结论（总体健康，零修改手机配置）**：
+  - **运行与规则引擎**：当前生效配置 `自用配置.lcf`（`rule` + `tun_only`，日志等级 `warning`），新规则引擎内存占用仅 **18.64 MB**（峰值 `20.61 MB` / 余量 `31.36 MB`）；19 个分流订阅全部启用并已同步最新缓存，活跃总规则 **24,884 条**；11 个策略组与 3 个在用节点订阅正常运行。
+  - **DNS 分流与既有修复核验**：`ip-mode = prefer-v4`、`ipv6-vif = auto` 与 `real-ip = emoji.qpic.cn` 均正常生效；实时 `loon_dns_query` / `loon_dns_benchmark` 验证国内域名（`www.baidu.com`、`emoji.qpic.cn`）精准命中 `Loon-China-DNS.lpx` 走 `https://223.5.5.5/dns-query`，海外域名（`api.openai.com`）精准走 `https://cloudflare-dns.com/dns-query`（实测延迟约 `53–56 ms`）。
+  - **流量与拦截核查**：留存 635 条请求中 **MitM 失败 0 次**；高频拦截（`vcards.metowolf.com`、`m.hotmail.com`）经 `loon_request_diagnose` 确认为正常的代理防 QUIC 拦截回退 TCP（`FINAL,Final(Block QUIC)`）；`gateway.icloud.com` 高持续时长经核实建连仅 `48 ms`，属正常 HTTP/2 长连接保持。
+  - **3 项轻微非阻塞观察项（未擅自改动）**：① 近 2 小时日志出现 78 次 `cloudflare-dns.com` DoH 响应解析告警（同期阿里 DoH 仅 7 次），多伴随切网或个别 HK 节点测速偶发失败，单次实时测速正常（`53 ms`），后续持续观察；② 插件列表中同时启用两款同名「节点检测工具」（`rucu6/nodecheck.lpx` 与 `kelee/Node_detection_tool.lpx`），按需保留其一即可；③ 第三方去广告插件内存在 1 条引用未定义策略 `PROXY` 的规则（`DOMAIN,bsbsb.top,PROXY`），不影响正常使用。
+- **边界与公仓状态**：本次仅做本机 MCP 接入与只读体检，公开仓库 `.lsr` / `.lpx` / Functions 代码与手机运行配置均零改动，仅记录状态文档（提交带 `[skip ci]`）；不改动 Hub 地图索引。
+
 ### 2026-12-21 · NotifyHub 规则执行历史与明确恢复
 
 - 通知脚本在完整受信 `main` 工作流完成后，使用固定本仓 GitHub API 的两工作流元数据与尝试级 jobs，向 NotifyHub 上报最近规则/网站及影子审计的真实完成时间；完整网站部署与公开验证步骤成功才记网站成功。缺失/未知元数据不填当前时间，不将影子审计当成规则发布。正常成功只上报、不发送日报。
@@ -397,6 +408,7 @@
 
 ### 1. 常用服务专项发布后的日常观察（不要求逐App抓包）
 
+- **2026-12-24 Loon 3.5.5 MCP 诊断通道与轻微项观察**：本机 Antigravity 已接入 `loon-ios` MCP（130 工具），后续排错直接走只读 MCP 实时取证。日常顺带观察：① 路由器可按需为 iPhone 固定局域网 DHCP IP（或在需要远程排查时启用 Loon 内置 Tailscale HTTPS 接入）以防 IP 漂移导致 MCP 断连；② 若后续偶发海外首包偏慢，再借助 MCP 复核 `cloudflare-dns.com` DoH 告警频次；③ 手机端插件与 `VMISS-TRI` 私有 `loon.conf` 云端快照（12-09 版）略有增量差异，待所有者需要时再同步刷新。
 - **2026-12-09 多开微信表情单域名 `real-ip` 观察**：手机私人配置保持 `prefer-v4 + ipv6-vif=auto` 并仅加 `real-ip = emoji.qpic.cn` 后，所有者反馈表情速度明显变快，且脱敏版 `loon.conf` 已托管至 `VMISS-TRI` 私有订阅入口。继续日常观察稳定性（不扩大 `real-ip` 名单、不改公开规则库）；若后续复发或无效，先回退该行再针对 `Block_HTTPDNS` 做独立短时对照，或按复审结论补采 45–60 秒同周期抓包定位底层根因。
 - **2026-12-05 抖音观察**：手机按需启用 IPv6 后，所有者反馈视频目前基本正常。继续日常使用，有稳定复发时采用第二节的 USB 短采与同期日志流程。
 - **2026-10-28 本阶段下一步**：工程阶段已收束，不继续设计或批量补规则。手机更新原Apple-Direct规则后正常使用；若门铃再次卡顿，先区分同局域网/远程与关闭Loon的同网对照，再核对未经过FINAL过滤的实际媒体连接，不先改DNS、QUIC或STUN。接收导出配置的旧手机需满足新版Script的最低版本要求，升级后导入成功与否仍未反馈；无需为该兼容问题改公共规则。当时抖音拖动与 App Store 头像页/刷新慢作为独立问题跟进。抖音当前情况见本节 2026-12-05 记录。
@@ -505,7 +517,7 @@
 * **运行环境**：PowerShell, Python 3.12+, Node.js 20+
 * **主工作区路径**：`E:\Document\AI-Workspace\Gemini\loon-rules`
 * **版本控制**：Git（GitHub 远程公开仓库 `o-ocn/loon-rules`，分支 `main`）
-* **最后更新**：2026-12-06（Codex，修复自动更新发布前 GitHub 连接失败。生产复跑、回退和验收见第二节。）
+* **最后更新**：2026-12-24（完成 Loon 3.5.5 原生 MCP 接入验收与首次真机全量只读配置体检，详见第二节。）
 
   * **2026-10-09 DNS 迁移与 2026-10-13 Telegram 实施阶段记录（历史实施时点；最终验收见第二节）**：
     - 新增 `.github/workflows/notify-exceptions.yml` 与 `scripts/notify_telegram.py`，支持 `workflow_run completed` 监听（仅限本仓库 main push/schedule/workflow_dispatch，排除 fork/PR/其他分支/主动取消）；
