@@ -26,6 +26,15 @@
 - **DSH 三方只读复审与留存 P2 备忘**：经 DSH 三模型（`linux-do/gpt-6.3-astra`、`qwenwork-local/qwen/kimi-k3.1-pro`、`qwenwork-local/qwen/qwen4-max`）独立只读复审，三方均确认 P0/P1 必改项为 0，且一致同意维持逐文件 Raw 比对与 `59ca10a` 现状收尾（避免为省请求改用 Git blob SHA-1 引入 CRLF/LF 换行符误判面）。留存后续 P2 备忘（下次顺手维护该脚本时可并入）：① `_read_url()` 与 `main()` 补充 `http.client.HTTPException` / `IncompleteRead` 捕获；② 重试前显式调用 `error.close()`；③ 补测 `tree API` 瞬时失败与网络级 `URLError` 重试次数（并显式注入 `GH_TOKEN` 校验 Raw 不带 `Authorization`）。
 - **边界与恢复起点**：本次修复不改动 19 套规则、DNS 插件、私人配置、VPS 搬家包或 Hub 地图；如需单独撤回重试改动，使用 `git revert 59ca10a`（前一提交 `1b53ac4`）。
 
+### 2026-12-25 · 门户与 Functions P0–P3 安全加固、资产解耦与离线二维码上线（`758ba08..1b53ac4`，随 `59ca10a` 完整部署）
+
+- **改动范围（严格仅限门户静态页与 Pages Functions，19 套 `.lsr` 规则、`Loon-China-DNS.lpx`、私人 `.lcf` 及 VPS 零改动）**：
+  1. **P0 安全与边界加固（`758ba08`、`5be81d6`）**：彻底移除 `functions/api/unlock.js` 中硬编码加密金库并迁移至 Cloudflare Pages Secrets；在 Pages Function 内直接落地按 IP 限流防爆破、规范单一 `Content-Type`；补齐 `dist/404.html`、`dist/robots.txt` 与 `_headers` 安全响应头（`X-Robots-Tag: noindex` 等）。
+  2. **P2 共享资产解耦与跨站主题同步（`aca83a0`）**：将 `dist/index.html` 引用的 27 份 `fuyu/20261218/*` 装饰资源由 `monitor.o-ous.com` 切至 `icons.o-ous.com/fuyu/20261218/` 彻底解耦，并接入 `.o-ous.com` 根域 `fuyu_theme` Cookie 实现全站明暗主题同步。
+  3. **P3 离线二维码、实时规则元数据与弹窗收紧（`a4c7e4e`、`1b53ac4`）**：在 `dist/index.html` 内置零依赖 ISO/IEC 18004 SVG 二维码生成器（经独立解码校验，用于 iPhone 扫码导入解锁后的订阅，且关闭解锁弹窗自动清空密码/链接/二维码防残留）；`functions/api/unlock.js` 补齐严格 Host 校验、流式请求体 1024 B 上限与密码 128 字符上限；门户前端读取 `/diagnostics/manifest.json` 动态展示实时规则总数与更新日期。
+- **验证与云端流水线**：经 DSH 双模型（`6.3a` + `Kimi`）分批独立复审；本地 `unittest` 79/79、`node --test` 26/26、`check_conflicts.py --strict`、`verify_mirrors.py --pre-release` 全绿；连同 `59ca10a` 一起在云端 [Run `51779201481`](https://github.com/o-ocn/loon-rules/actions/runs/51779201481) 与 [通知回调 `51779916111`](https://github.com/o-ocn/loon-rules/actions/runs/51779916111) 双绿完成部署（0 草稿 Releases），线上实测 `404.html`/`robots.txt`/解锁接口/离线二维码逻辑均生效。
+- **恢复起点与回退办法**：本批门户改造前基线提交为 `06d4257`（前序代码基线 `e4f202a`）；如需回退，按逆序 `git revert 1b53ac4 a4c7e4e aca83a0 5be81d6 758ba08`（保留 `59ca10a` 门禁重试修复）并走 `main` 完整工作流重新发布；严禁绕过 CI 直传生产 Pages。统一解锁密码与 `/srv/sub/<token>` 线上轮换经所有者确认暂缓，留待后续按需择机执行。
+
 ### 2026-12-25 · 音乐库直连、Kelee 插件中心迁移、排障复审与 VPS 搬家包同步（公仓规则/代码零改动）
 
 - **家庭 XR30 旁路由协同与手机音乐库直连**：iPhone 16 Pro（静态 IP `192.168.50.132`）刻意不加入家庭 `CMCC XR30` 旁路由白名单，继续全天候运行 Loon 规则模式防双重代理；手机生效配置 `自用配置.lcf` 的 `[Rule]` 顶部（`index: 0`）已新增 `DOMAIN,music.o-ous.com,DIRECT`（经 `loon-ios` MCP 实机核验生效），确保内外网听家中 XR30 音乐库（Primuse 猿音）直连不绕路、不耗机场流量。
@@ -63,7 +72,7 @@
 
 ### 2026-12-18 · 门户界面更新
 
-更新 dist/index.html 的山水主题和搜索、线路示意与动效。保留 19 条分流规则、DNS 插件原址、验证、复制与导入流程。静态背景使用 monitor.o-ous.com/fuyu/20261218/ 下的展示资源。仅按现有 main 工作流发布，回退时还原 4cea95d 的门户文件并重新走同一门禁。
+更新 dist/index.html 的山水主题和搜索、线路示意与动效。保留 19 条分流规则、DNS 插件原址、验证、复制与导入流程。当时静态背景使用 monitor.o-ous.com/fuyu/20261218/ 下的展示资源（已于 2026-12-25 `aca83a0` 迁至 `icons.o-ous.com/fuyu/20261218/` 解耦）。仅按现有 main 工作流发布，回退时还原 4cea95d 的门户文件并重新走同一门禁。
 本地验证覆盖桌面和手机模拟、昼夜和主要交互，线上结果以对应工作流和正式域名为准。
 
 
@@ -488,6 +497,8 @@
 ---
 
 ## 八、已知风险、真机边界与未验证项 (UNVERIFIED)
+
+- **2026-12-25 门户解锁与离线二维码真机体验（待核实）**：`https://loon.rules.o-ous.com/` 的密码解锁、离线 ISO/IEC 18004 SVG 二维码真机 iPhone 相机/Loon 扫码导入、关闭弹窗清空状态与跨子域 `fuyu_theme` 同步已通过自动化单测与线上端点核验，但真机 iPhone Safari / Loon 实扫与点击导入手感标为**待核实**；统一解锁密码与 VMISS 订阅 Token 轮换经所有者确认本阶段暂缓。
 
 - **HomeKit门铃与连接记录边界（2026-10-28收束）**：所有者反馈门铃画面有卡顿；现有截图按FINAL过滤，辅助服务记录不足以识别门铃的实际视频链路。尚缺同局域网/远程场景和关闭Loon后的同网对照，不能把连接存续30秒/60秒等同DNS或首帧耗时；未为该反馈修改规则、DNS、QUIC或STUN，原因与修复效果均未确认。与新版Script有关的旧手机导入结果、门户动态交付与真机体验也仍未验。
 
