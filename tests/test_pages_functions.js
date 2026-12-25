@@ -12,6 +12,12 @@ function load(relative, overrides = {}) {
   return context;
 }
 
+const SYNTHETIC_ENV = {
+  VAULT_SALT_HEX: '00112233445566778899aabbccddeeff',
+  VAULT_IV_HEX: '00112233445566778899aabb',
+  VAULT_CIPHER_WITH_TAG_HEX: '00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff'
+};
+
 test('subscription proxy permits only the intended methods, files and two-part paths', async () => {
   let calls = 0;
   const proxy = load('sub/[[catchall]].js', { fetch: async () => { calls++; return new Response('fixture'); } });
@@ -49,40 +55,68 @@ test('subscription proxy drops credentials and redirects and prevents private re
   assert.equal((await proxy.onRequest(context)).status, 502);
 });
 
+test('unlock fails closed with 503 when vault secrets are missing from env', async () => {
+  const unlock = load('api/unlock.js');
+  const fixtureInput = 'test';
+  const response = await unlock.onRequestPost({
+    request: new Request('https://loon.rules.o-ous.com/api/unlock', { method: 'POST', body: JSON.stringify({ password: fixtureInput }) }),
+    env: {}
+  });
+  assert.equal(response.status, 503);
+  assert.match(response.headers.get('Cache-Control') || '', /no-store/);
+});
+
 test('unlock rejects empty input and wrong passwords without releasing a subscription', async () => {
   const unlock = load('api/unlock.js', { crypto: { subtle: { importKey: async () => { throw new Error('fixture failure'); } } } });
   for (const [value, status] of [['', 400], ['deliberately-invalid-fixture', 401]]) {
-    const response = await unlock.onRequestPost({ request: new Request('https://loon.rules.o-ous.com/api/unlock', { method: 'POST', body: JSON.stringify({ password: value }) }) });
+    const response = await unlock.onRequestPost({
+      request: new Request('https://loon.rules.o-ous.com/api/unlock', { method: 'POST', body: JSON.stringify({ password: value }) }),
+      env: SYNTHETIC_ENV
+    });
     assert.equal(response.status, status);
     assert.equal((await response.json()).subscription_url, undefined);
+    assert.match(response.headers.get('Cache-Control') || '', /no-store/);
+    assert.equal(response.headers.get('Access-Control-Allow-Origin'), null);
   }
 });
 
-test('unlock does not trust arbitrary forwarded hosts; happy path uses synthetic crypto only', async () => {
+test('unlock does not trust arbitrary forwarded hosts; happy path uses synthetic crypto only and restricts CORS', async () => {
   const unlock = load('api/unlock.js', { crypto: { subtle: {
     importKey: async () => ({}), deriveKey: async () => ({}),
     decrypt: async () => new TextEncoder().encode('fixture-token-0001'),
   } } });
   for (const forwarded of ['outside.invalid', 'loon.rules.o-ous.com']) {
     const fixturePassword = 'fixture';
-    const response = await unlock.onRequestPost({ request: new Request('https://loon-rules-ctp.pages.dev/api/unlock', {
-      method: 'POST', headers: { 'x-forwarded-host': forwarded }, body: JSON.stringify({ password: fixturePassword, client: 'loon' }),
-    }) });
+    const response = await unlock.onRequestPost({
+      request: new Request('https://loon-rules-ctp.pages.dev/api/unlock', {
+        method: 'POST',
+        headers: { 'x-forwarded-host': forwarded, 'Origin': 'https://loon.rules.o-ous.com' },
+        body: JSON.stringify({ password: fixturePassword, client: 'loon' }),
+      }),
+      env: SYNTHETIC_ENV
+    });
     const data = await response.json();
     assert.equal(response.status, 200);
     assert.equal(new URL(data.subscription_url).hostname, forwarded === 'outside.invalid' ? 'loon-rules-ctp.pages.dev' : forwarded);
     assert.ok(data.import_url.startsWith('loon://import?nodelist='));
     assert.ok(data.config_url.endsWith('/loon.conf'));
     assert.ok(data.config_import_url.startsWith('loon://import?configuration='));
-    assert.equal(response.headers.get('Cache-Control'), 'no-store');
+    assert.match(response.headers.get('Cache-Control') || '', /no-store/);
+    assert.equal(response.headers.get('Access-Control-Allow-Origin'), 'https://loon.rules.o-ous.com');
   }
 
-  // Also verify clash client produces clash:// URL scheme
-  const fixtureClashPassword = 'fixture';
-  const clashResponse = await unlock.onRequestPost({ request: new Request('https://loon-rules-ctp.pages.dev/api/unlock', {
-    method: 'POST', body: JSON.stringify({ password: fixtureClashPassword, client: 'clash' }),
-  }) });
-  const clashData = await clashResponse.json();
-  assert.equal(clashResponse.status, 200);
+  // Untrusted origin receives no ACAO header
+  const clashFixtureInput = 'fixture';
+  const untrusted = await unlock.onRequestPost({
+    request: new Request('https://loon-rules-ctp.pages.dev/api/unlock', {
+      method: 'POST',
+      headers: { 'Origin': 'https://evil.example' },
+      body: JSON.stringify({ password: clashFixtureInput, client: 'clash' }),
+    }),
+    env: SYNTHETIC_ENV
+  });
+  assert.equal(untrusted.status, 200);
+  assert.equal(untrusted.headers.get('Access-Control-Allow-Origin'), null);
+  const clashData = await untrusted.json();
   assert.ok(clashData.import_url.startsWith('clash://install-config?url='));
 });

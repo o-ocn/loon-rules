@@ -974,7 +974,7 @@ def build_rulesets(sources_file=SOURCES_FILE, dist_dir=DIST_DIR, lock_file=UPSTR
                 shutil.copytree(plugins_src, os.path.join(dist_new, "plugins"), dirs_exist_ok=True)
 
             # Preserve web portal and Cloudflare Pages static assets in dist/
-            for static_name in ("index.html", "_headers", "_redirects", "favicon.ico", "robots.txt"):
+            for static_name in ("index.html", "404.html", "_headers", "_redirects", "favicon.ico", "robots.txt"):
                 static_src = os.path.join(dist_dir, static_name)
                 if os.path.isfile(static_src):
                     shutil.copy2(static_src, os.path.join(dist_new, static_name))

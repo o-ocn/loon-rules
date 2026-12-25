@@ -1,6 +1,14 @@
-const VAULT_SALT_HEX = "3210fdfd5e3fa478a72340ec9d153eec";
-const VAULT_IV_HEX = "d51dfa6abe2d45d40f393e29";
-const VAULT_CIPHER_WITH_TAG_HEX = "89da17b8209f1df1e6cc86408fb751593aa53eecb305881e65b401049a379d77ef0f0b1c983f6c726dba4feafbf0e646";
+/**
+ * Cloudflare Pages Function: POST /api/unlock (loon.rules.o-ous.com)
+ * - Zero hardcoded vault ciphertexts or tokens in public Git repository
+ * - All vault parameters read strictly from Cloudflare Pages Secrets (env)
+ * - Strict CORS origin allowlist & fail-closed 503 if secrets are missing
+ */
+
+const ALLOWED_ORIGINS = new Set([
+  "https://loon.rules.o-ous.com",
+  "https://loon-rules-ctp.pages.dev"
+]);
 
 function hexToBytes(hex) {
   const bytes = new Uint8Array(hex.length / 2);
@@ -10,7 +18,32 @@ function hexToBytes(hex) {
   return bytes;
 }
 
-async function unlockVault(password) {
+function buildHeaders(request, contentType = "application/json; charset=utf-8") {
+  const headers = {
+    "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+    "X-Content-Type-Options": "nosniff",
+    "Vary": "Origin"
+  };
+  if (contentType) {
+    headers["Content-Type"] = contentType;
+  }
+  const origin = request.headers.get("Origin");
+  if (origin && ALLOWED_ORIGINS.has(origin)) {
+    headers["Access-Control-Allow-Origin"] = origin;
+  }
+  return headers;
+}
+
+async function unlockVault(password, env) {
+  const saltHex = env && env.VAULT_SALT_HEX;
+  const ivHex = env && env.VAULT_IV_HEX;
+  const cipherHex = env && env.VAULT_CIPHER_WITH_TAG_HEX;
+  if (!saltHex || !ivHex || !cipherHex) {
+    const err = new Error("Vault secrets not configured");
+    err.code = "MISCONFIGURED";
+    throw err;
+  }
+
   const enc = new TextEncoder();
   const keyMaterial = await crypto.subtle.importKey(
     "raw",
@@ -23,7 +56,7 @@ async function unlockVault(password) {
   const key = await crypto.subtle.deriveKey(
     {
       name: "PBKDF2",
-      salt: hexToBytes(VAULT_SALT_HEX),
+      salt: hexToBytes(saltHex),
       iterations: 100000,
       hash: "SHA-256"
     },
@@ -34,61 +67,59 @@ async function unlockVault(password) {
   );
 
   const decrypted = await crypto.subtle.decrypt(
-    { name: "AES-GCM", iv: hexToBytes(VAULT_IV_HEX) },
+    { name: "AES-GCM", iv: hexToBytes(ivHex) },
     key,
-    hexToBytes(VAULT_CIPHER_WITH_TAG_HEX)
+    hexToBytes(cipherHex)
   );
 
   return new TextDecoder().decode(decrypted);
 }
 
-export async function onRequestOptions() {
-  return new Response(null, {
-    status: 204,
-    headers: {
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
-      "Access-Control-Max-Age": "86400"
-    }
-  });
+export async function onRequestOptions(context) {
+  const headers = buildHeaders(context.request, null);
+  headers["Access-Control-Allow-Methods"] = "POST, OPTIONS";
+  headers["Access-Control-Allow-Headers"] = "Content-Type";
+  headers["Access-Control-Max-Age"] = "86400";
+  return new Response(null, { status: 204, headers });
 }
 
 export async function onRequestPost(context) {
-  const { request } = context;
+  const { request, env } = context;
   const url = new URL(request.url);
+  const baseHeaders = buildHeaders(request);
+
+  if (!env || !env.VAULT_SALT_HEX || !env.VAULT_IV_HEX || !env.VAULT_CIPHER_WITH_TAG_HEX) {
+    return new Response(
+      JSON.stringify({ success: false, error: "解锁服务尚未配置完整凭据" }),
+      { status: 503, headers: baseHeaders }
+    );
+  }
 
   try {
     const body = await request.json();
-    const password = (body.password || "").trim();
-    const client = (body.client || "").toLowerCase();
+    const password = (body && body.password ? String(body.password) : "").trim();
+    const client = (body && body.client ? String(body.client) : "").toLowerCase();
 
     if (!password) {
       return new Response(
         JSON.stringify({ success: false, error: "请输入访问密码" }),
-        {
-          status: 400,
-          headers: {
-            "Content-Type": "application/json",
-            "Access-Control-Allow-Origin": "*"
-          }
-        }
+        { status: 400, headers: baseHeaders }
       );
     }
 
     let token;
     try {
-      token = await unlockVault(password);
-    } catch (_authErr) {
+      token = await unlockVault(password, env);
+    } catch (authErr) {
+      if (authErr && authErr.code === "MISCONFIGURED") {
+        return new Response(
+          JSON.stringify({ success: false, error: "解锁服务尚未配置完整凭据" }),
+          { status: 503, headers: baseHeaders }
+        );
+      }
       return new Response(
         JSON.stringify({ success: false, error: "访问密码错误，请核对后重试" }),
-        {
-          status: 401,
-          headers: {
-            "Content-Type": "application/json",
-            "Access-Control-Allow-Origin": "*"
-          }
-        }
+        { status: 401, headers: baseHeaders }
       );
     }
 
@@ -126,27 +157,11 @@ export async function onRequestPost(context) {
       payload.config_import_url = configImportUrl;
     }
 
-    return new Response(
-      JSON.stringify(payload),
-      {
-        status: 200,
-        headers: {
-          "Content-Type": "application/json; charset=utf-8",
-          "Access-Control-Allow-Origin": "*",
-          "Cache-Control": "no-store"
-        }
-      }
-    );
-  } catch (err) {
+    return new Response(JSON.stringify(payload), { status: 200, headers: baseHeaders });
+  } catch (_err) {
     return new Response(
       JSON.stringify({ success: false, error: "请求处理失败" }),
-      {
-        status: 500,
-        headers: {
-          "Content-Type": "application/json",
-          "Access-Control-Allow-Origin": "*"
-        }
-      }
+      { status: 500, headers: baseHeaders }
     );
   }
 }

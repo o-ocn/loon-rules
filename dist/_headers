@@ -1,4 +1,9 @@
 /*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Frame-Options: SAMEORIGIN
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
   Access-Control-Allow-Origin: *
   Access-Control-Allow-Methods: GET, HEAD, OPTIONS
   Access-Control-Max-Age: 86400
@@ -6,14 +11,11 @@
 /*.lsr
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
-  Access-Control-Allow-Origin: *
 
-/*.lpx
+/plugins/*.lpx
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
-  Access-Control-Allow-Origin: *
 
-/plugins/*
+/diagnostics/*.lpx
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
-  Access-Control-Allow-Origin: *
