@@ -18,6 +18,14 @@
 
 ## 二、当前状态与基线定型
 
+### 2026-12-25 · Cloudflare Pages 发布前版本门禁瞬时 503 重试修复与三方复审（`59ca10a`）
+
+- **故障与根因**：GitHub Actions [运行 51778012838](https://github.com/o-ocn/loon-rules/actions/runs/51778012838)（2026-12-25 11:35 UTC，触发自并行会话门户安全提交 `1b53ac4`）在 `pages-deploy` 任务 `Check release is current before deployment` 步骤失败，日志为 `[FAIL] HTTP Error 503: Backend.max_conn reached`（GitHub Raw / Fastly 边缘瞬时 503）。排查确认为 `scripts/verify_pages_release.py` 中 `is_current_release()` 缺少瞬时错误重试机制（此前仅发布后 `verify_release()` 有重试），非门户提交 `758ba08..1b53ac4` 代码缺陷。
+- **最小修复（`59ca10a`）**：为 `is_current_release()` 的全部 3 处拉取（`MAIN_REF_API`、`git/trees/{sha}?recursive=1` 与逐个 `raw.githubusercontent.com` 文件）统一接入 `_read_url()` 有限退避重试（仅对 `429/500/502/503/504` 与网络异常最多尝试 3 次、退避 `2s / 5s`；`401/403/404` 立即失败；不放宽 tree/symlink/文件集/内容比对与 Token 隔离，持续故障仍 fail-closed），并在 `tests/test_pages_release.py` 补充瞬时恢复、耗尽失败与认证错误快失败单测。
+- **实测验证**：本地 `unittest` 79/79、`node --test` 26/26、`check_conflicts.py --strict`、`verify_mirrors.py --pre-release` 全绿；推送 `59ca10a` 后，云端 [运行 51779201481](https://github.com/o-ocn/loon-rules/actions/runs/51779201481)（`build-and-validate` 与 `Cloudflare Pages deployment`，一并将并行会话门户与安全提交 `758ba08..1b53ac4` 完整上线）及 [通知回调 51779916111](https://github.com/o-ocn/loon-rules/actions/runs/51779916111) 均 `completed/success`；本机独立执行 `verify_pages_release.py --dist-dir dist` 校验公开 Cloudflare Pages 24 个发布文件全部匹配。
+- **DSH 三方只读复审与留存 P2 备忘**：经 DSH 三模型（`linux-do/gpt-6.3-astra`、`qwenwork-local/qwen/kimi-k3.1-pro`、`qwenwork-local/qwen/qwen4-max`）独立只读复审，三方均确认 P0/P1 必改项为 0，且一致同意维持逐文件 Raw 比对与 `59ca10a` 现状收尾（避免为省请求改用 Git blob SHA-1 引入 CRLF/LF 换行符误判面）。留存后续 P2 备忘（下次顺手维护该脚本时可并入）：① `_read_url()` 与 `main()` 补充 `http.client.HTTPException` / `IncompleteRead` 捕获；② 重试前显式调用 `error.close()`；③ 补测 `tree API` 瞬时失败与网络级 `URLError` 重试次数（并显式注入 `GH_TOKEN` 校验 Raw 不带 `Authorization`）。
+- **边界与恢复起点**：本次修复不改动 19 套规则、DNS 插件、私人配置、VPS 搬家包或 Hub 地图；如需单独撤回重试改动，使用 `git revert 59ca10a`（前一提交 `1b53ac4`）。
+
 ### 2026-12-25 · 音乐库直连、Kelee 插件中心迁移、排障复审与 VPS 搬家包同步（公仓规则/代码零改动）
 
 - **家庭 XR30 旁路由协同与手机音乐库直连**：iPhone 16 Pro（静态 IP `192.168.50.132`）刻意不加入家庭 `CMCC XR30` 旁路由白名单，继续全天候运行 Loon 规则模式防双重代理；手机生效配置 `自用配置.lcf` 的 `[Rule]` 顶部（`index: 0`）已新增 `DOMAIN,music.o-ous.com,DIRECT`（经 `loon-ios` MCP 实机核验生效），确保内外网听家中 XR30 音乐库（Primuse 猿音）直连不绕路、不耗机场流量。

@@ -3,7 +3,7 @@
 > 📌 **统一入口声明**：本项目采用本文件作为向 `AI-Project-Hub` 提交状态同步与索引更新的**标准入口文件**。  
 > 存放位置：**存放在项目代码工程根目录**。  
 > ⏱ **最近同步单更新日期**：2026-12-25<br/>
-> 🔎 **阶段收尾结论**：2026-12-25 完成手机 `DOMAIN,music.o-ous.com,DIRECT`（家庭 XR30 音乐库直连）实机复验、`nav.o-ous.com` 只读与 Safari 验收、全部 Kelee 插件迁移至 `hub.kelee.one` 实机复验、GitHub Raw 偶发 `503` 与 `GLOBAL`+`Vmiss` DNS 死锁只读归因、DSH 双模型交叉复审（含 `Vmiss` 节点 VLESS-Reality 传输层实证），并将最新脱敏版 `loon.conf` 搬家包原子同步至 `VMISS-TRI` 且通过磁盘/本机反代/公网三端 `HTTP 200` 与 SHA256 核验（`loon.txt` 零改动）；延续 2026-12-24 Loon 3.5.5 原生 MCP 双端接入、华硕主路由静态 DHCP 绑定、`nodecheck.lpx` 停用与 `GLaDOS` 清零基线；本仓公开规则/DNS/门户代码零改动（无新发版/Tag）。详细结论、留存可选微调项、恢复办法与历史发布记录见唯一事实源 [PROJECT_STATE.md](PROJECT_STATE.md)。
+> 🔎 **阶段收尾结论**：2026-12-25 完成手机 `DOMAIN,music.o-ous.com,DIRECT`（家庭 XR30 音乐库直连）实机复验、`nav.o-ous.com` 只读与 Safari 验收、全部 Kelee 插件迁移至 `hub.kelee.one` 实机复验、GitHub Raw 偶发 `503` 与 `GLOBAL`+`Vmiss` DNS 死锁只读归因、DSH 双模型交叉复审（含 `Vmiss` 节点 VLESS-Reality 传输层实证）与 VPS `loon.conf` 搬家包三端核验，并记录 17:35–17:37 App Store 短暂转圈观察备注；同日晚间修复 Cloudflare Pages 发布前版本门禁 `verify_pages_release.py --check-current` 遇 Fastly 瞬时 `503` 无重试导致的部署告警（`59ca10a`），云端 CI、线上发布与公开文件校验全绿，且经 DSH 三模型复审无 P0/P1 问题（19 套规则与 DNS 插件未变动，无新 Release/Tag）。详细结论、留存可选微调项与 P2 备忘、恢复办法及历史发布记录见唯一事实源 [PROJECT_STATE.md](PROJECT_STATE.md)。
 > 🏷 **阶段摘要**：仍为旁路观察，正常更新静默，仅异常或经AI审核的决策事项通知；候选不自动纳入，策略组及绑定由所有者决定。保留合法自动巡检与上游更新。本次项目身份、类型、路径、阶段未变，不改Hub地图；此前Hub索引同步结果保留在第二节，独立项目详细状态仅在本仓库维护。
 
 ---
@@ -37,7 +37,7 @@
 
 - **项目唯一详细事实源 (SSOT)**：[`PROJECT_STATE.md`](PROJECT_STATE.md)（包含项目目标、当前状态、基线定型、决策账本与未完成项）
 - **协作者行为规范与交接规范**：[`AGENTS.md`](AGENTS.md)
-- **核心实测证据摘要**：本轮通过 Streamable HTTP 完成 Loon 原生 MCP 只读取证与双端复验，实测完成家庭音乐库直连生效、Kelee 插件中心新域全量加载与内存/MitM 健康检查、GitHub Raw 边缘节点 `503` 及 `GLOBAL` 模式 DoH 引导死锁对照排查、DSH 双模型脱敏交叉复审与 `Vmiss` 节点传输层实证，并完成 VPS 私有 `loon.conf` 搬家包原子同步及磁盘/本机反代/公网三端 `HTTP 200` 与 SHA256 回读核验；公开仓代码零改动，敏感凭据仅存本机非入库配置。详细数据、回退办法与历次发布验收均只记于正式状态，Hub 身份与指针不变。
+- **核心实测证据摘要**：本轮通过 Streamable HTTP 完成 Loon 原生 MCP 只读取证与双端复验，实测完成家庭音乐库直连生效、Kelee 插件中心新域全量加载与内存/MitM 健康检查、GitHub Raw 边缘节点 `503` 及 `GLOBAL` 模式 DoH 引导死锁对照排查、DSH 双模型脱敏交叉复审与 `Vmiss` 节点传输层实证，并完成 VPS 私有 `loon.conf` 搬家包原子同步及磁盘/本机反代/公网三端 `HTTP 200` 与 SHA256 回读核验；同日晚间完成 `verify_pages_release.py` 发布前门禁瞬时 `503` 重试修复（`59ca10a`）、云端构建与 Cloudflare Pages 发布全绿验收及 DSH 三模型只读复审，敏感凭据仅存本机非入库配置。详细数据、回退办法与历次发布验收均只记于正式状态，Hub 身份与指针不变。
 
 
 ---
