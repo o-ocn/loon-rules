@@ -15,6 +15,49 @@ const ALLOWED_ORIGINS = new Set([
 ]);
 const RATE_LIMIT_WINDOW_SEC = 300;
 const MAX_FAILED_ATTEMPTS = 5;
+const MAX_BODY_BYTES = 1024;
+const MAX_PASSWORD_LEN = 128;
+
+function isValidHex(str, minBytes = 1) {
+  return typeof str === "string" && str.length >= minBytes * 2 && str.length % 2 === 0 && /^[0-9a-fA-F]+$/.test(str);
+}
+
+async function readJsonWithLimit(request, maxBytes) {
+  const cl = request.headers.get("Content-Length");
+  if (cl !== null) {
+    const n = Number(cl);
+    if (!Number.isFinite(n) || n < 0) return { ok: false, status: 400, error: "请求格式无效" };
+    if (n > maxBytes) return { ok: false, status: 413, error: "请求体超出长度限制" };
+  }
+  if (!request.body) return { ok: false, status: 400, error: "请求格式无效" };
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      if (!value || value.byteLength === 0) continue;
+      if (total + value.byteLength > maxBytes) {
+        try { await reader.cancel("Payload Too Large"); } catch (_) {}
+        return { ok: false, status: 413, error: "请求体超出长度限制" };
+      }
+      chunks.push(value);
+      total += value.byteLength;
+    }
+  } catch (_) {
+    try { await reader.cancel("Read error"); } catch (_) {}
+    return { ok: false, status: 400, error: "请求格式无效" };
+  }
+  const merged = new Uint8Array(total);
+  let off = 0;
+  for (const c of chunks) { merged.set(c, off); off += c.byteLength; }
+  try {
+    return { ok: true, body: JSON.parse(new TextDecoder().decode(merged)) };
+  } catch (_) {
+    return { ok: false, status: 400, error: "请求格式无效" };
+  }
+}
 
 function getRateKey(ip) {
   return new Request(`https://rate-limit.internal/loon-unlock/${encodeURIComponent(String(ip || "anonymous").slice(0, 128))}`);
@@ -130,7 +173,12 @@ export async function onRequestPost(context) {
   const url = new URL(request.url);
   const baseHeaders = buildHeaders(request);
 
-  if (!env || !env.VAULT_SALT_HEX || !env.VAULT_IV_HEX || !env.VAULT_CIPHER_WITH_TAG_HEX) {
+  if (
+    !env ||
+    !isValidHex(env.VAULT_SALT_HEX, 8) ||
+    !isValidHex(env.VAULT_IV_HEX, 12) ||
+    !isValidHex(env.VAULT_CIPHER_WITH_TAG_HEX, 16)
+  ) {
     return new Response(
       JSON.stringify({ success: false, error: "解锁服务尚未配置完整凭据" }),
       { status: 503, headers: baseHeaders }
@@ -147,13 +195,26 @@ export async function onRequestPost(context) {
   }
 
   try {
-    const body = await request.json();
+    const parsed = await readJsonWithLimit(request, MAX_BODY_BYTES);
+    if (!parsed.ok) {
+      return new Response(
+        JSON.stringify({ success: false, error: parsed.error }),
+        { status: parsed.status, headers: baseHeaders }
+      );
+    }
+    const body = parsed.body;
     const password = typeof body?.password === "string" ? body.password.trim() : "";
     const client = typeof body?.client === "string" ? body.client.toLowerCase() : "";
 
     if (!password) {
       return new Response(
         JSON.stringify({ success: false, error: "请输入访问密码" }),
+        { status: 400, headers: baseHeaders }
+      );
+    }
+    if (password.length > MAX_PASSWORD_LEN) {
+      return new Response(
+        JSON.stringify({ success: false, error: "访问密码长度超出限制" }),
         { status: 400, headers: baseHeaders }
       );
     }

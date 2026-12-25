@@ -1050,18 +1050,40 @@ const modal = document.getElementById('unlockModal');
     const btnImportLoon = document.getElementById('btnImportLoon');
     const btnVerify = document.getElementById('btnVerify');
 
-    function openUnlockModal() {
-      modal.showModal();
+    function resetUnlockModal() {
+      passInput.value = '';
+      modalError.textContent = '';
       modalError.style.display = 'none';
-      if (unlockedSection.style.display !== 'flex') {
-        passInput.value = '';
-        setTimeout(() => passInput.focus(), 100);
-      }
+      btnVerify.disabled = false;
+      btnVerify.innerText = '验证并获取订阅';
+      formSection.style.display = '';
+      unlockedSection.style.display = 'none';
+      configUrlInput.value = '';
+      subUrlInput.value = '';
+      btnImportConfig.href = '#';
+      btnImportLoon.href = '#';
+      ['qrConfigFrame', 'qrSubFrame'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = '';
+      });
+      [['qrConfigPanel', 'btnQrConfig'], ['qrSubPanel', 'btnQrSub']].forEach(([pid, bid]) => {
+        const p = document.getElementById(pid), b = document.getElementById(bid);
+        if (p) p.hidden = true;
+        if (b) b.setAttribute('aria-expanded', 'false');
+      });
+    }
+
+    function openUnlockModal() {
+      resetUnlockModal();
+      modal.showModal();
+      setTimeout(() => passInput.focus(), 100);
     }
 
     function closeUnlockModal() {
       modal.close();
     }
+
+    modal.addEventListener('close', resetUnlockModal);
 
     modal.addEventListener('click', (e) => {
       if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeUnlockModal()}
@@ -1211,7 +1233,11 @@ const modal = document.getElementById('unlockModal');
  }
  function renderQrInto(frameId,url){
   const el=document.getElementById(frameId);
-  if(el&&url)el.innerHTML=buildOfflineQrSvg(url);
+  if(!el)return;
+  el.textContent='';
+  const svg=url?buildOfflineQrSvg(url):'';
+  if(svg){el.innerHTML=svg}
+  else{const p=document.createElement('p');p.className='qr-note';p.textContent='链接过长，请直接点击复制';el.appendChild(p)}
  }
  function toggleQr(kind){
   const panel=document.getElementById(kind==='config'?'qrConfigPanel':'qrSubPanel');

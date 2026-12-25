@@ -160,3 +160,28 @@ test('unlock enforces per-IP failure rate limit directly inside Pages Function',
   assert.equal(blocked.status, 429);
   assert.equal(blocked.headers.get('Retry-After'), '300');
 });
+
+test('unlock rejects oversized request bodies (413) and oversized passwords (400)', async () => {
+  const fn = load('api/unlock.js');
+  const hugePayload = JSON.stringify({ pad: 'x'.repeat(2048) });
+  const bigRes = await fn.onRequestPost({
+    request: new Request('https://loon.rules.o-ous.com/api/unlock', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '198.51.100.88' },
+      body: hugePayload
+    }),
+    env: SYNTHETIC_ENV
+  });
+  assert.equal(bigRes.status, 413);
+
+  const longInput = 'a'.repeat(160);
+  const longRes = await fn.onRequestPost({
+    request: new Request('https://loon.rules.o-ous.com/api/unlock', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '198.51.100.89' },
+      body: JSON.stringify({ password: longInput })
+    }),
+    env: SYNTHETIC_ENV
+  });
+  assert.equal(longRes.status, 400);
+});
