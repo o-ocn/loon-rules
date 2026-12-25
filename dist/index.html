@@ -4,9 +4,11 @@
 <meta name="fuyu-ui" content="20261218-r4">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>浮屿 · Loon 规则</title>
-<link rel="icon" href="https://monitor.o-ous.com/fuyu/20261218/favicon-32x32.png">
+<link rel="icon" href="https://icons.o-ous.com/fuyu/20261218/favicon-32x32.png">
 <script>
-let pref;try{pref=localStorage.getItem('fuyu_long_scroll_theme')||localStorage.getItem('o_ous_theme')}catch{}
+let pref;
+try{const m=document.cookie.match(/(?:^|;\s*)fuyu_theme=(dark|light)(?:;|$)/);if(m)pref=m[1]}catch{}
+if(!pref)try{pref=localStorage.getItem('fuyu_long_scroll_theme')||localStorage.getItem('o_ous_theme')}catch{}
 const mode=new URLSearchParams(location.search).get('theme')||pref;
 document.documentElement.dataset.theme=(mode==='dark'||(!mode&&matchMedia('(prefers-color-scheme:dark)').matches))?'dark':'light';
 </script>
@@ -39,7 +41,7 @@ document.documentElement.dataset.theme=(mode==='dark'||(!mode&&matchMedia('(pref
 [hidden]{display:none!important}
 html{background:var(--paper);color:var(--text);font:400 16px/1.6 var(--serif)}
 body{margin:0;min-height:100svh;display:flex;flex-direction:column;position:relative;isolation:isolate}
-body:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:url(https://monitor.o-ous.com/fuyu/20261218/proof-paper.png) center top/510px;opacity:.58}
+body:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:url(https://icons.o-ous.com/fuyu/20261218/proof-paper.png) center top/510px;opacity:.58}
 [data-theme=dark] body:before{opacity:.03}
 body:has(dialog[open]){overflow:hidden}
 a{color:inherit;text-decoration:none}
@@ -70,7 +72,7 @@ nav [aria-current]:after{width:6px;height:6px;bottom:-3px;left:calc(50% - 3px);t
 [data-theme=dark] .theme span{background:linear-gradient(100deg,#ffeacc 45%,#bb9759 55%,#996c3b)}
 .sky{position:relative;isolation:isolate;overflow:hidden;margin-top:-1px}
 .sky .bound{height:clamp(193px,17.8vw,334px);position:relative;display:flex;align-items:center}
-.range{position:absolute;inset:0;background:url(https://monitor.o-ous.com/fuyu/20261218/crags-1728.webp) center 48% / cover;opacity:.63;z-index:-1;
+.range{position:absolute;inset:0;background:url(https://icons.o-ous.com/fuyu/20261218/crags-1728.webp) center 48% / cover;opacity:.63;z-index:-1;
  mask-image:linear-gradient(transparent,black 33%,black 65%,transparent),linear-gradient(90deg,transparent 8%,#0003 33%,black 75%);mask-composite:intersect}
 [data-theme=dark] .range{opacity:.36;filter:grayscale(.42) sepia(.25) hue-rotate(100deg) brightness(.53)}
 .mast{position:relative;z-index:1;pointer-events:none}
@@ -92,12 +94,12 @@ h1{margin:.26em 0 0 -.04em;font-size:clamp(46px,4.05vw,78px);font-weight:600;lin
 .monitor .range{background-position:24% 41%}
 .monitor main{display:flex;flex-direction:column}
 .monitor main:after{content:"";display:block;flex:1;min-height:74px;max-height:380px;
- background:url(https://monitor.o-ous.com/fuyu/20261218/lake-1600.webp) 55% 73%/cover;opacity:.44;
+ background:url(https://icons.o-ous.com/fuyu/20261218/lake-1600.webp) 55% 73%/cover;opacity:.44;
  mask-image:linear-gradient(transparent,#000 57%,transparent)}
 [data-theme=dark] .monitor main:after{opacity:.3;filter:grayscale(.48) sepia(.12) hue-rotate(110deg) brightness(.58)}
 .monitor footer{margin-top:0}
 .rules .range{transform:scaleX(-1);mask-image:linear-gradient(transparent,#000 55%,transparent),linear-gradient(90deg,#000 17%,transparent 88%)}
-.icons .range{background-image:url(https://monitor.o-ous.com/fuyu/20261218/lake-1600.webp);background-position:50% 57%}
+.icons .range{background-image:url(https://icons.o-ous.com/fuyu/20261218/lake-1600.webp);background-position:50% 57%}
 .icons .halo{height:54%;top:27%}
 main{flex:1}
 .content{position:relative}
@@ -270,10 +272,10 @@ dialog::backdrop{background:#0d1b18a6}
 :root{
  --fy-literary:"Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,serif;
  --sun-x:41%;--sun-y:54%;--cloud-lit:#fff1d7;--cloud-silk:#e6d4b8;--orbit-ink:#936c39;
- --peaks:url(https://monitor.o-ous.com/fuyu/20261218/peaks-1920.webp);--lake:url(https://monitor.o-ous.com/fuyu/20261218/lake-1600.webp);
+ --peaks:url(https://icons.o-ous.com/fuyu/20261218/peaks-1920.webp);--lake:url(https://icons.o-ous.com/fuyu/20261218/lake-1600.webp);
 }
 [data-theme=dark]{--cloud-lit:#8e9b8b;--cloud-silk:#697e77;--orbit-ink:#dbb577}
-body:before{background-image:url(https://monitor.o-ous.com/fuyu/20261218/proof-paper.png)}
+body:before{background-image:url(https://icons.o-ous.com/fuyu/20261218/proof-paper.png)}
 main{display:flex;flex-direction:column}
 .sky .bound{height:clamp(212px,min(22vw,33svh),410px)}
 .sky .defs{position:absolute;width:0;height:0}
@@ -289,7 +291,7 @@ main{display:flex;flex-direction:column}
 .orbit:before{left:7.4%;top:22%;width:5px;height:5px;transform:rotate(55deg)}
 .orbit:after{left:23%;top:6.5%;width:4px;height:4px;border-radius:50%}
 .painting .jade-instrument{position:absolute;top:12%;left:83.5%;width:14%;height:auto;stroke:none;fill:initial;overflow:visible;opacity:.94}
-.veil{inset:47% -18% -7% -12%;background:url(https://monitor.o-ous.com/fuyu/20261218/mist-800.webp) center/100% 100% no-repeat;opacity:.42;mask-image:linear-gradient(transparent,#000 44%,#000 67%,transparent)}
+.veil{inset:47% -18% -7% -12%;background:url(https://icons.o-ous.com/fuyu/20261218/mist-800.webp) center/100% 100% no-repeat;opacity:.42;mask-image:linear-gradient(transparent,#000 44%,#000 67%,transparent)}
 [data-theme=dark] .heaven{background:radial-gradient(ellipse at 56% 22%,#264347,#102421 69%)}
 [data-theme=dark] :is(.ranges,.veil){filter:url(#moonlit)}
 [data-theme=dark] .mount{filter:url(#moonlit) brightness(1.4) contrast(1.12)}
@@ -334,7 +336,7 @@ footer{margin-top:0;padding-block:clamp(13px,2svh,32px);color:var(--text);font-s
  .operations{gap:10px}
 }
 @media(max-width:760px){
- :root{--sun-x:42%;--sun-y:30%;--peaks:url(https://monitor.o-ous.com/fuyu/20261218/peaks-832.webp);--lake:url(https://monitor.o-ous.com/fuyu/20261218/lake-832.webp)}
+ :root{--sun-x:42%;--sun-y:30%;--peaks:url(https://icons.o-ous.com/fuyu/20261218/peaks-832.webp);--lake:url(https://icons.o-ous.com/fuyu/20261218/lake-832.webp)}
  .sky .bound{height:clamp(142px,34vw,206px)}
  .sun{width:14px}
  .sky h1{font-size:clamp(26px,7.45vw,44px);letter-spacing:.075em}
@@ -399,13 +401,13 @@ footer{margin-top:0;padding-block:clamp(13px,2svh,32px);color:var(--text);font-s
  .shore{width:83%;right:0;mask-image:linear-gradient(90deg,transparent,#000 28%)}
 }
 
-.painting .jade-instrument{aspect-ratio:168 / 108;background:url(https://monitor.o-ous.com/fuyu/20261218/jade-light.png) center/contain no-repeat}
-[data-theme=dark] .painting .jade-instrument{background-image:url(https://monitor.o-ous.com/fuyu/20261218/jade-dark.png)}
+.painting .jade-instrument{aspect-ratio:168 / 108;background:url(https://icons.o-ous.com/fuyu/20261218/jade-light.png) center/contain no-repeat}
+[data-theme=dark] .painting .jade-instrument{background-image:url(https://icons.o-ous.com/fuyu/20261218/jade-dark.png)}
 
 /* Pages share the approved monitor's paper, masthead, type, symbols and lake. */
 :root{
- --under:url(https://monitor.o-ous.com/fuyu/20261218/clouds-1728.webp);--crags:url(https://monitor.o-ous.com/fuyu/20261218/crags-1728.webp);
- --ravine:url(https://monitor.o-ous.com/fuyu/20261218/ravine-1728.webp);--join:clamp(72px,7.2vw,132px);--ok:#247060;--warn:#a34332;
+ --under:url(https://icons.o-ous.com/fuyu/20261218/clouds-1728.webp);--crags:url(https://icons.o-ous.com/fuyu/20261218/crags-1728.webp);
+ --ravine:url(https://icons.o-ous.com/fuyu/20261218/ravine-1728.webp);--join:clamp(72px,7.2vw,132px);--ok:#247060;--warn:#a34332;
  --emphasis:#15463d;--reverse:#fff4dd;--secondary:#584a39;
 }
 [data-theme=dark]{--ok:#8bcab8;--warn:#ffad8b;--emphasis:#e6c689;--reverse:#122822;--secondary:#d7c7aa}
@@ -628,7 +630,7 @@ dialog{border-radius:4px;padding:32px 30px;max-height:90svh}
  .measure.nodes>div{font-size:16px}
 }
 @media(max-width:760px){
- :root{--join:64px;--under:url(https://monitor.o-ous.com/fuyu/20261218/clouds-832.webp);--crags:url(https://monitor.o-ous.com/fuyu/20261218/crags-832.webp);--ravine:url(https://monitor.o-ous.com/fuyu/20261218/ravine-832.webp)}
+ :root{--join:64px;--under:url(https://icons.o-ous.com/fuyu/20261218/clouds-832.webp);--crags:url(https://icons.o-ous.com/fuyu/20261218/crags-832.webp);--ravine:url(https://icons.o-ous.com/fuyu/20261218/ravine-832.webp)}
  .sky .bound,.page-vps .sky .bound{height:123px}
  .page-rules .sky .bound{height:clamp(150px,32vw,202px)}
  .page-rules .painting,.page-vps .painting{right:-5%;width:59%}
@@ -731,8 +733,8 @@ dialog{border-radius:4px;padding:32px 30px;max-height:90svh}
 }
 
 /* The hills have their own transparent ground. The skyline crosses under the title wash. */
-.page-loon{--islet:url(https://monitor.o-ous.com/fuyu/20261218/summit-1160.webp)}
-.page-clash{--islet:url(https://monitor.o-ous.com/fuyu/20261218/misty-1160.webp)}
+.page-loon{--islet:url(https://icons.o-ous.com/fuyu/20261218/summit-1160.webp)}
+.page-clash{--islet:url(https://icons.o-ous.com/fuyu/20261218/misty-1160.webp)}
 :is(.page-loon,.page-clash) .sky .bound:after{
  content:"";position:absolute;pointer-events:none;right:-7%;top:-18%;width:57%;height:147%;
  background:var(--islet) 50% 50% / 100% auto no-repeat;
@@ -771,8 +773,8 @@ button[data-view=ping]{gap:3px}
  .page-vps .num{min-width:4.5em}
 }
 @media(max-width:760px){
- .page-loon{--islet:url(https://monitor.o-ous.com/fuyu/20261218/summit-520.webp)}
- .page-clash{--islet:url(https://monitor.o-ous.com/fuyu/20261218/misty-520.webp)}
+ .page-loon{--islet:url(https://icons.o-ous.com/fuyu/20261218/summit-520.webp)}
+ .page-clash{--islet:url(https://icons.o-ous.com/fuyu/20261218/misty-520.webp)}
  .page-rules .shore,.page-clash .shore{width:max(121%,555px)}
  .page-rules .sky .bound{height:clamp(148px,32vw,202px)}
  :is(.page-loon,.page-clash) .sky .bound:after{width:60%;right:-7%;top:-15%}
@@ -872,7 +874,7 @@ button[data-view=ping]{gap:3px}
 <body class="page-loon">
 <a class="skip" href="#main">跳到内容</a>
 <header><div class="bound">
- <a class="brand" href="https://o-ous.com/" aria-label="浮屿首页"><img class="sun-logo" src="https://monitor.o-ous.com/fuyu/20261218/social-logo-light-512.png" width="52" height="52" alt=""><img class="night-logo" src="https://monitor.o-ous.com/fuyu/20261218/social-logo-dark-512.png" width="52" height="52" alt="">浮屿</a>
+ <a class="brand" href="https://o-ous.com/" aria-label="浮屿首页"><img class="sun-logo" src="https://icons.o-ous.com/fuyu/20261218/social-logo-light-512.png" width="52" height="52" alt=""><img class="night-logo" src="https://icons.o-ous.com/fuyu/20261218/social-logo-dark-512.png" width="52" height="52" alt="">浮屿</a>
  <nav aria-label="站点导航"><a href="https://o-ous.com/console">全景控制台</a><a data-portal href="https://monitor.o-ous.com/" >监控中心</a><a data-portal href="https://rules.o-ous.com/" aria-current="location">规则门户</a><a data-portal href="https://icons.o-ous.com/" >图标图库</a></nav>
  <div class="actions"><a href="https://o-ous.com/">返回首页</a><i></i><button class="theme" aria-label="切换日夜"><span></span></button></div>
 </div></header>
@@ -970,6 +972,7 @@ button[data-view=ping]{gap:3px}
   q('.theme').onclick=()=>{
     setTheme(root.dataset.theme==='light'?'dark':'light');
     try{localStorage.setItem('fuyu_long_scroll_theme',root.dataset.theme);localStorage.setItem('o_ous_theme',root.dataset.theme)}catch{}
+    try{if(location.hostname==='o-ous.com'||location.hostname.endsWith('.o-ous.com'))document.cookie='fuyu_theme='+root.dataset.theme+'; Domain=.o-ous.com; Path=/; Max-Age=31536000; Secure; SameSite=Lax'}catch{}
     const here=new URL(location.href);here.searchParams.set('theme',root.dataset.theme);
     try{history.replaceState(null,'',here)}catch{}
   };
