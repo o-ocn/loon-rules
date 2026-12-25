@@ -18,12 +18,17 @@
 
 ## 二、当前状态与基线定型
 
-### 2026-12-25 · 手机家庭音乐库直连规则核验与 VPS 搬家包同步（公仓规则/代码零改动）
+### 2026-12-25 · 音乐库直连、Kelee 插件中心迁移、排障复审与 VPS 搬家包同步（公仓规则/代码零改动）
 
-- **家庭 XR30 旁路由协同与手机实机更新**：iPhone 16 Pro（静态 IP `192.168.50.132`）刻意不加入家庭 `CMCC XR30` 旁路由白名单，继续全天候运行 Loon 规则模式防双重代理；手机生效配置 `自用配置.lcf` 的 `[Rule]` 顶部（`index: 0`）已新增 `DOMAIN,music.o-ous.com,DIRECT`（经 `loon-ios` MCP 实机核验生效），确保内外网听家中 XR30 音乐库（Primuse 猿音）直连不绕路、不耗机场流量。
-- **VPS 搬家包防漂移同步与三端复验**：通过 `loon-ios` MCP 拉取最新 `自用配置.lcf` 并剥离 `[Mitm]` `ca-p12`/`ca-passphrase`（`154` 行、`12,289 B`，SHA256 `3f1199787eccd3d8a15baad7e661f3ff6dce3798611f96ebedfb7cc1ebc197d6`），脱敏差异核验相对 12-24 旧版（`153` 行、`12,259 B`）仅在 `[Rule]` 顶部新增 `+DOMAIN,music.o-ous.com,DIRECT` 1 行；旧版备份至 `VMISS-TRI:/root/loon_conf_backups/loon.conf.bak_20261225_pre_music_direct`（SHA256 `a9e0d2bcb9bbcbe7...`），原子写入 `/srv/sub/<token>/loon.conf`，实测磁盘、本机 `127.0.0.1:18080` 与公网 `https://loon.rules.o-ous.com/sub/<token>/loon.conf` 均返回 `HTTP 200` 且 SHA256 严格一致，`loon.txt`（`2,012 B`，SHA256 `983b33128e32593f...`）零改动。
+- **家庭 XR30 旁路由协同与手机音乐库直连**：iPhone 16 Pro（静态 IP `192.168.50.132`）刻意不加入家庭 `CMCC XR30` 旁路由白名单，继续全天候运行 Loon 规则模式防双重代理；手机生效配置 `自用配置.lcf` 的 `[Rule]` 顶部（`index: 0`）已新增 `DOMAIN,music.o-ous.com,DIRECT`（经 `loon-ios` MCP 实机核验生效），确保内外网听家中 XR30 音乐库（Primuse 猿音）直连不绕路、不耗机场流量。
 - **`nav.o-ous.com` 及同系域名只读核验与真机 Safari 验收（零改动收尾）**：经 `loon-ios` MCP 只读检查与 DSH（`linux-do / gpt-6.3-astra`）交叉复审，确认 `nav`/`icons`/`o-ous`/`monitor.o-ous.com` 均命中 `FINAL -> Final (HK Test)`、未开 MITM，冷启动 DoH 解析耗时 `51–264 ms`（`TTL=300s`），且 `[General]` 已配 `udp-fallback-mode = REJECT`；所有者于 iPhone Safari 实际打开 `https://nav.o-ous.com/` 反馈加载很快，同期 MCP 请求记录证实 Loon 自带 `FINAL,Final(Block QUIC)` 在 `2–63 ms` 内拦掉 QUIC 并顺畅走完 TCP 代理，确认公开仓与手机本地配置均无需新增规则（蜂窝/IPv6 切换下表现按日常观察）。
-- **边界与恢复起点**：公开仓库 `.lsr` / `.lpx` / Functions / 门户代码零改动（沿代码基线 `e4f202a`，文档提交带 `[skip ci]`）；不改动 Hub 地图索引。恢复办法：文档回退起点 `f0f790e`；VPS 搬家包可由 `/root/loon_conf_backups/loon.conf.bak_20261225_pre_music_direct` 还原。
+- **Kelee 插件中心 34 插件迁移与全量实机复验**：拦截并纠正了初版公告（`@ibilibili` `#2264` 误写裸域 `https://kelee.one/plugins/*.lpx`，DNS 返回 `NO_ANSWER`），核对 `https://hub.kelee.one/list.json` 确认名下全部 34 个 Kelee 插件文件名 `34/34` 精确匹配（含 `WexinMiniPrograms_Remove_ads.lpx`）；排查定位中途拉取报错为 `hub.kelee.one` 触发 Cloudflare `Error 1046` / `HTTP 429` 上游限额。待官方 `#2274` 恢复后，所有者完成全量替换并刷新，经 `loon-ios` MCP 实机复验（`自用配置.lcf`，`revision: 8E588E89-29FD-42B6-863B-EF7BF675D20A`，`rule` + `tun_only`）：启用插件 `37` 个（33 个启用 Kelee + 4 个非 Kelee；`nodecheck.lpx` 与 `YouTube_remove_ads.lpx` 保持停用，`pin=true`、`policy=Final` 及插件参数均完整保留），活跃总规则恢复至 **`24,884` 条**（19 远端分流 `24,269` + 插件 `607` + 本地 `8`）、脚本 `64`、重写 `472`、插件 MitM 域名 `255`、`mitmFailed = 0`，当前内存 **`18.22 MB`**（峰值 **`22.36 MB`**，距 50 MB iOS NE 上限余量充足）。
+- **两项异常只读归因（均维持零配置改动）**：
+  1. **GitHub Raw 偶发 `503`**：PC1 复测 `o-ocn/loon-rules` 远端分流地址出现 `13/20` 返回 `503 Backend.max_conn reached`（`X-Served-By: cache-hkg-*-HKG`，Fastly 香港边缘节点上游连接数打满），同期美西 `VMISS-TRI` 返回 `HTTP/2 200`；手机端 19/19 本地规则缓存完好，切节点刷新后即恢复，非本仓问题。
+  2. **`GLOBAL` 模式下 `US-VMISS-TRI` 节点失灵归因**：`loon_benchmark_node` 实测 `US-VMISS-TRI` 节点健康（`159 ms` / `178 ms`），失败仅发生在切到全局代理（`GLOBAL`）时——`Vmiss` 订阅显式绑定 `server-dns="https://223.5.5.5/dns-query,https://223.6.6.6/dns-query"`，`GLOBAL` 绕过本地 `IP-CIDR,223.5.5.5/32,DIRECT` 导致 `196` 次阿里 DoH 请求落入 `GLOBAL,US-VMISS-TRI` 超时（`5000 ms`）并引发 `vmiss.o-ous.com` 引导解析死锁；切回 `rule` 模式后 DoH 恢复 `658/658` 全通。决定**不**将 `223.5.5.5/32`、`223.6.6.6/32` 加入 `bypass-tun`，也**不**在 `[Host]` 硬写节点 IP；日常保持 `rule` 模式，临时测节点改为按策略组切换。
+- **DSH 双模型独立只读复审与 `Vmiss` 传输层实证**：将脱敏体检与操作记录同时交由 DSH `linux-do / gpt-6.3-astra` 与 `qwenwork-local / qwen/kimi-k3.1-pro` 独立只读复审，双方一致确认本次操作无回滚级错误、支持不动 `bypass-tun` 及现行规则/策略/DNS 架构。针对两模型从脱敏 `[Remote Proxy]` 提示的 `Vmiss` `skip-cert-verify=true` 疑虑，独立核验 `VMISS-TRI:/srv/sub/<token>/loon.txt` 实证全部 8 个 `Vmiss` 节点均为 **VLESS + Reality**（`public-key` + `short-id` + `flow=xtls-rprx-vision`，靠 X25519 Reality 密码学握手认证而非 WebPKI CA 证书），当前无紧迫中间人风险（仅在未来新增标准 TLS 节点时再复核）。所有者确认**维持当前稳定状态**，可选轻优化留待下一阶段按需处理。
+- **VPS 搬家包防漂移同步与三端复验**：通过 `loon-ios` MCP 拉取迁移完成后的最新 `自用配置.lcf` 并剥离 `[Mitm]` `ca-p12`/`ca-passphrase`（`154` 行、`12,221 B`，权限 `0644`，SHA256 `a8e17c3c90083d9fd85bbf22aa230d78ba956220d5f8d4fabb95a887b52245c3`），脱敏差异核验相对 12-25 上午新增 `music.o-ous.com` 后版本（`154` 行、`12,289 B`，SHA256 `3f1199787eccd3d8...`）严格仅为 `+34 -34` 行 Kelee 插件链接迁移；上午旧版已备份至 Web 根目录外 `VMISS-TRI:/root/loon_conf_backups/loon.conf.bak_20261225_pre_kelee_hub`（`0600`，此前 `loon.conf.bak_20261225_pre_music_direct` 同步留存），原子替换 `/srv/sub/<token>/loon.conf`，实测磁盘、本机反代 `http://127.0.0.1:18080/<token>/loon.conf`（`Host: loon.rules.o-ous.com`）与公网 `https://loon.rules.o-ous.com/sub/<token>/loon.conf` 均返回 `HTTP 200` 且 SHA256 严格一致，`loon.txt`（`2,012 B`，SHA256 `983b33128e32593f...`）零改动。
+- **边界与恢复起点**：公开仓库 `.lsr` / `.lpx` / Functions / 门户代码零改动（沿代码基线 `e4f202a`，无新 Release/Tag，文档收尾提交带 `[skip ci]`）；不改动 Hub 地图索引。恢复办法：文档回退起点 `b6afbf2`（12-25 上午收尾，或前一日 `f0f790e`）；VPS 搬家包可由 `/root/loon_conf_backups/loon.conf.bak_20261225_pre_kelee_hub`（或 `loon.conf.bak_20261225_pre_music_direct`）还原；手机端可按需还原原配置或改回旧插件地址。
 
 ### 2026-12-24 · Loon 3.5.5 原生 MCP 双端接入、两轮实机联合体检与 GLaDOS 退场收尾（公仓规则/代码零改动）
 
@@ -417,7 +422,7 @@
 
 ### 1. 常用服务专项发布后的日常观察（不要求逐App抓包）
 
-- **2026-12-24~25 Loon 3.5.5 MCP 诊断通道、GLaDOS 退场、音乐库直连与下一阶段可选微调**：本机 Antigravity 与 Codex 均已接入 `loon-ios` MCP（130 工具），家庭主路由已绑定 iPhone 静态 DHCP（不加入 XR30 旁路由白名单防双重代理），`nodecheck.lpx` 已停用、`GLaDOS` 已手动删除，手机 `[Rule]` 顶部已增 `DOMAIN,music.o-ous.com,DIRECT`，且最新脱敏版 `loon.conf`（`154` 行、`12,289 B`，SHA256 `3f1199787eccd3d8...`）已于 2026-12-25 原子同步至 `VMISS-TRI`。日常与下一阶段留存项：① 手机「设置 → MCP」平时建议关闭写权限仅留只读，iPhone 家庭 Wi-Fi 的「私有无线局域网地址」保持「固定」不切「轮换」；② 两项经联合复审定为**按需可选、本阶段暂缓**的轻改动留待下一阶段按需决定——(a) 在 `[Mitm]` 添加 3 条排除规则（`-creditcardapp.bankcomm.com`、`-ccmsupport-sz.tenpay.com`、`-m.qianbao.qq.com`）避开金融/钱包类 HTTPS 解密，(b) 将 `HK Test`/`JP Test`/`US Test`/`Final` 的测速间隔从 `60` 秒调至 `300` 秒以省电降噪；③ `DoH parser response failed` 与 `1.1.1.1` 纯 UDP 偶发 3 秒样本均仅在出现真实卡顿或持续解析失败时再同窗口取证排查，不主动折腾 DNS。
+- **2026-12-24~25 Loon 3.5.5 MCP 诊断通道、GLaDOS 退场、音乐库直连、Kelee 插件中心迁移与下一阶段可选微调**：本机 Antigravity 与 Codex 均已接入 `loon-ios` MCP（130 工具），家庭主路由已绑定 iPhone 静态 DHCP（不加入 XR30 旁路由白名单防双重代理），`nodecheck.lpx` 已停用、`GLaDOS` 已手动删除，手机 `[Rule]` 顶部已增 `DOMAIN,music.o-ous.com,DIRECT`，34 个 Kelee 插件已迁移至 `https://hub.kelee.one/plugins/*.lpx` 并实机复验健康（`24,884` 规则、`18.22 MB` 内存 / 峰值 `22.36 MB`、`mitmFailed=0`），最新脱敏版 `loon.conf`（`154` 行、`12,221 B`，SHA256 `a8e17c3c90083d9f...`）已于 2026-12-25 原子同步至 `VMISS-TRI`。日常与下一阶段留存项：① 手机「设置 → MCP」平时建议关闭写权限仅留只读，iPhone 家庭 Wi-Fi 的「私有无线局域网地址」保持「固定」不切「轮换」，日常保持 `rule` 模式（临时测单节点改切对应策略组而非 `GLOBAL`，避免触发 `Vmiss` 阿里 DoH 引导死锁）；② 三项经联合复审定为**按需可选、本阶段暂缓**的轻改动留待下一阶段按需决定——(a) 在 `[Mitm]` 添加 3 条排除规则（`-creditcardapp.bankcomm.com`、`-ccmsupport-sz.tenpay.com`、`-m.qianbao.qq.com`）避开金融/钱包类 HTTPS 解密，(b) 将 `HK Test`/`JP Test`/`US Test`/`Final` 的测速间隔从 `60` 秒调至 `300` 秒以省电降噪，(c) 视意愿评估将 Cloudflare DoH 改为 IP 形式（如 `https://1.1.1.1/dns-query`）减少 `[Host]` 引导依赖；此外，当前 `Vmiss` 全部 8 节点已实证为 VLESS-Reality，仅在未来向 `Vmiss` 新增标准 TLS 节点时再复核 `skip-cert-verify=true`；③ `DoH parser response failed` 与 `1.1.1.1` 纯 UDP 偶发 3 秒样本均仅在出现真实卡顿或持续解析失败时再同窗口取证排查，不主动折腾 DNS。
 - **2026-12-09 多开微信表情单域名 `real-ip` 观察**：手机私人配置保持 `prefer-v4 + ipv6-vif=auto` 并仅加 `real-ip = emoji.qpic.cn` 后，所有者反馈表情速度明显变快，且脱敏版 `loon.conf` 已托管至 `VMISS-TRI` 私有订阅入口。继续日常观察稳定性（不扩大 `real-ip` 名单、不改公开规则库）；若后续复发或无效，先回退该行再针对 `Block_HTTPDNS` 做独立短时对照，或按复审结论补采 45–60 秒同周期抓包定位底层根因。
 - **2026-12-05 抖音观察**：手机按需启用 IPv6 后，所有者反馈视频目前基本正常。继续日常使用，有稳定复发时采用第二节的 USB 短采与同期日志流程。
 - **2026-10-28 本阶段下一步**：工程阶段已收束，不继续设计或批量补规则。手机更新原Apple-Direct规则后正常使用；若门铃再次卡顿，先区分同局域网/远程与关闭Loon的同网对照，再核对未经过FINAL过滤的实际媒体连接，不先改DNS、QUIC或STUN。接收导出配置的旧手机需满足新版Script的最低版本要求，升级后导入成功与否仍未反馈；无需为该兼容问题改公共规则。当时抖音拖动与 App Store 头像页/刷新慢作为独立问题跟进。抖音当前情况见本节 2026-12-05 记录。
@@ -517,6 +522,7 @@
 17. **Hard Pass 严禁凭大厂企业名称单方免检放行**：必须满足 `verified: true` 且在 `history/decisions.jsonl` 中存在显式审计放行凭证，未经验证的全新大厂泛域名必须走评分或隔离待审；
 18. **第一阶段禁止自动放行任何 IP-CIDR/IP-CIDR6 规则入直连**：上游爬取的 IP-CIDR 统一由 Type Filter 拦截，仅允许人工在 `rules/custom/` 中按需维护，防止跨国 Anycast/海外云公网 IP 逃逸；
 19. **影子审计每日巡检必须严格消除 Git 空提交**：在上游内容或评分 KPI 未变动时，严禁因时间戳刷新而产生无意义提交。
+20. **不要为了排查 `GLOBAL` 模式下 `Vmiss` 节点解析死锁而将阿里 DoH（`223.5.5.5`/`223.6.6.6`）写入 `bypass-tun` 或在 `[Host]` 硬编码节点 IP**：`Vmiss` 的 `server-dns` 在 `rule` 模式下由本地直连规则正常放行，仅 `GLOBAL` 绕过本地规则时才触发死锁；强改 `bypass-tun` 会让对应流量绕过 TUN 与规则/观测链路，日常保持 `rule` 模式、临时测节点按策略组切换即可。另须牢记 `VMISS-TRI` 上的脱敏 `loon.conf` 仅剥离了 `[Mitm]` 证书、仍含 `[Remote Proxy]` 订阅地址，属高敏私有文件，严禁回显或提交公开仓库，且后续原子替换时建议同步 `fsync` 父目录。
 
 ---
 
@@ -526,7 +532,7 @@
 * **运行环境**：PowerShell, Python 3.12+, Node.js 20+
 * **主工作区路径**：`E:\Document\AI-Workspace\Gemini\loon-rules`
 * **版本控制**：Git（GitHub 远程公开仓库 `o-ocn/loon-rules`，分支 `main`）
-* **最后更新**：2026-12-24（完成 Loon 3.5.5 原生 MCP 双端接入、两轮实机联合体检、停用重复插件与删除 GLaDOS 后的实机复验及 VPS 搬家包同步收尾，详见第二节。）
+* **最后更新**：2026-12-25（完成家庭音乐库 `music.o-ous.com` 直连、`nav.o-ous.com` 只读验收、Kelee 34 插件迁移至 `hub.kelee.one`、`GLOBAL`+`Vmiss` DNS 死锁与 GitHub Raw `503` 归因、DSH 双模型只读复审及最新 `loon.conf` 三端同步收尾，详见第二节。）
 
   * **2026-10-09 DNS 迁移与 2026-10-13 Telegram 实施阶段记录（历史实施时点；最终验收见第二节）**：
     - 新增 `.github/workflows/notify-exceptions.yml` 与 `scripts/notify_telegram.py`，支持 `workflow_run completed` 监听（仅限本仓库 main push/schedule/workflow_dispatch，排除 fork/PR/其他分支/主动取消）；
