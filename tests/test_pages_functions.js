@@ -120,3 +120,43 @@ test('unlock does not trust arbitrary forwarded hosts; happy path uses synthetic
   const clashData = await untrusted.json();
   assert.ok(clashData.import_url.startsWith('clash://install-config?url='));
 });
+
+test('unlock enforces per-IP failure rate limit directly inside Pages Function', async () => {
+  const store = new Map();
+  const mockCaches = {
+    default: {
+      match: async (req) => {
+        const hit = store.get(req.url);
+        return hit ? hit.clone() : undefined;
+      },
+      put: async (req, res) => { store.set(req.url, res.clone()); },
+      delete: async (req) => { store.delete(req.url); }
+    }
+  };
+  const unlock = load('api/unlock.js', {
+    caches: mockCaches,
+    crypto: { subtle: { importKey: async () => { throw new Error('bad key'); } } }
+  });
+  const badInput = 'invalid-attempt';
+  for (let i = 0; i < 5; i++) {
+    const r = await unlock.onRequestPost({
+      request: new Request('https://loon-rules-ctp.pages.dev/api/unlock', {
+        method: 'POST',
+        headers: { 'CF-Connecting-IP': '198.51.100.42' },
+        body: JSON.stringify({ password: badInput })
+      }),
+      env: SYNTHETIC_ENV
+    });
+    assert.equal(r.status, 401);
+  }
+  const blocked = await unlock.onRequestPost({
+    request: new Request('https://loon-rules-ctp.pages.dev/api/unlock', {
+      method: 'POST',
+      headers: { 'CF-Connecting-IP': '198.51.100.42' },
+      body: JSON.stringify({ password: badInput })
+    }),
+    env: SYNTHETIC_ENV
+  });
+  assert.equal(blocked.status, 429);
+  assert.equal(blocked.headers.get('Retry-After'), '300');
+});

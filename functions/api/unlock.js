@@ -9,6 +9,44 @@ const ALLOWED_ORIGINS = new Set([
   "https://loon.rules.o-ous.com",
   "https://loon-rules-ctp.pages.dev"
 ]);
+const RATE_LIMIT_WINDOW_SEC = 300;
+const MAX_FAILED_ATTEMPTS = 5;
+
+function getRateKey(ip) {
+  return new Request(`https://rate-limit.internal/loon-unlock/${encodeURIComponent(String(ip || "anonymous").slice(0, 128))}`);
+}
+
+async function readFailures(ip) {
+  if (typeof caches === "undefined" || !caches.default) return 0;
+  try {
+    const hit = await caches.default.match(getRateKey(ip));
+    if (!hit) return 0;
+    const data = await hit.json();
+    return Number.isFinite(Number(data && data.count)) ? Number(data.count) : 0;
+  } catch (_) {
+    return 0;
+  }
+}
+
+async function writeFailures(ip, count, waitUntil) {
+  if (typeof caches === "undefined" || !caches.default) return;
+  try {
+    const key = getRateKey(ip);
+    const task = count <= 0
+      ? caches.default.delete(key).catch(() => {})
+      : caches.default.put(
+          key,
+          new Response(JSON.stringify({ count, ts: Date.now() }), {
+            headers: {
+              "Content-Type": "application/json",
+              "Cache-Control": `public, max-age=${RATE_LIMIT_WINDOW_SEC}`
+            }
+          })
+        ).catch(() => {});
+    if (typeof waitUntil === "function") waitUntil(task);
+    else await task;
+  } catch (_) {}
+}
 
 function hexToBytes(hex) {
   const bytes = new Uint8Array(hex.length / 2);
@@ -84,7 +122,7 @@ export async function onRequestOptions(context) {
 }
 
 export async function onRequestPost(context) {
-  const { request, env } = context;
+  const { request, env, waitUntil } = context;
   const url = new URL(request.url);
   const baseHeaders = buildHeaders(request);
 
@@ -92,6 +130,15 @@ export async function onRequestPost(context) {
     return new Response(
       JSON.stringify({ success: false, error: "解锁服务尚未配置完整凭据" }),
       { status: 503, headers: baseHeaders }
+    );
+  }
+
+  const clientIP = request.headers.get("CF-Connecting-IP") || "anonymous";
+  const failCount = await readFailures(clientIP);
+  if (failCount >= MAX_FAILED_ATTEMPTS) {
+    return new Response(
+      JSON.stringify({ success: false, error: "密码尝试次数过多，请 5 分钟后再试" }),
+      { status: 429, headers: { ...baseHeaders, "Retry-After": String(RATE_LIMIT_WINDOW_SEC) } }
     );
   }
 
@@ -110,6 +157,7 @@ export async function onRequestPost(context) {
     let token;
     try {
       token = await unlockVault(password, env);
+      await writeFailures(clientIP, 0, waitUntil);
     } catch (authErr) {
       if (authErr && authErr.code === "MISCONFIGURED") {
         return new Response(
@@ -117,6 +165,7 @@ export async function onRequestPost(context) {
           { status: 503, headers: baseHeaders }
         );
       }
+      await writeFailures(clientIP, failCount + 1, waitUntil);
       return new Response(
         JSON.stringify({ success: false, error: "访问密码错误，请核对后重试" }),
         { status: 401, headers: baseHeaders }
