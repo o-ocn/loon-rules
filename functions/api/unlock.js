@@ -5,6 +5,10 @@
  * - Strict CORS origin allowlist & fail-closed 503 if secrets are missing
  */
 
+const ALLOWED_HOSTS = new Set([
+  "loon.rules.o-ous.com",
+  "loon-rules-ctp.pages.dev"
+]);
 const ALLOWED_ORIGINS = new Set([
   "https://loon.rules.o-ous.com",
   "https://loon-rules-ctp.pages.dev"
@@ -144,8 +148,8 @@ export async function onRequestPost(context) {
 
   try {
     const body = await request.json();
-    const password = (body && body.password ? String(body.password) : "").trim();
-    const client = (body && body.client ? String(body.client) : "").toLowerCase();
+    const password = typeof body?.password === "string" ? body.password.trim() : "";
+    const client = typeof body?.client === "string" ? body.client.toLowerCase() : "";
 
     if (!password) {
       return new Response(
@@ -178,9 +182,11 @@ export async function onRequestPost(context) {
     let configUrl = "";
     let configImportUrl = "";
 
-    // This gateway header is accepted only for our known public entry.
-    const forwardedHost = request.headers.get("x-forwarded-host");
-    const host = forwardedHost === "loon.rules.o-ous.com" ? forwardedHost : url.hostname;
+    // Accept forwarded host only from our strict allowlist.
+    const forwardedHost = (request.headers.get("x-forwarded-host") || "").toLowerCase();
+    const host = ALLOWED_HOSTS.has(forwardedHost)
+      ? forwardedHost
+      : (ALLOWED_HOSTS.has(url.hostname.toLowerCase()) ? url.hostname.toLowerCase() : "loon.rules.o-ous.com");
 
     if (client === "loon" || host.startsWith("loon.")) {
       subFile = "loon.txt";

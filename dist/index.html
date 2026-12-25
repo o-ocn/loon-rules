@@ -861,7 +861,15 @@ button[data-view=ping]{gap:3px}
 #unlockModal .tier-header{font-weight:600;margin-bottom:4px}
 #unlockModal .tier-badge{display:block;font-size:13px;font-weight:400;color:var(--gold)}
 #unlockModal .url-copy-box{display:flex;align-items:center;margin:10px 0 3px;gap:8px}
-#unlockModal .btn-copy-tag{min-width:50px}
+#unlockModal .btn-copy-tag,#unlockModal .btn-qr-tag{min-width:50px;white-space:nowrap;border:1px solid var(--line);padding:0 10px;min-height:42px;border-radius:3px;font:14px var(--ui);color:var(--ink)}
+#unlockModal .btn-qr-tag[aria-expanded=true]{border-color:var(--gilt);color:var(--gold)}
+#unlockModal .qr-panel{margin:10px auto 2px;padding:12px;border:1px solid var(--line);border-radius:6px;background:var(--lift);text-align:center}
+#unlockModal .qr-panel[hidden]{display:none}
+#unlockModal .qr-frame{width:min(188px,58vw);aspect-ratio:1;margin:0 auto;border-radius:4px;overflow:hidden;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+#unlockModal .qr-frame svg{display:block;width:100%;height:100%}
+#unlockModal .qr-note{margin:8px 0 0;font:12px/1.5 var(--ui);color:var(--soft)}
+.meta-stamp{margin-left:auto;font:12.5px/1.5 var(--ui);color:var(--soft);letter-spacing:.03em;white-space:nowrap}
+@media(max-width:760px){.meta-stamp{display:block;margin:6px 0 0;font-size:12px}}
 #unlockModal .btn-verify-submit,#unlockModal a{display:flex;justify-content:center;align-items:center;min-height:44px;width:100%;background:var(--ink);color:var(--paper);border-radius:3px;padding:9px 5px;margin-top:10px;font:15px/1.6 var(--ui)}
 #unlockModal .btn-verify-submit:disabled{opacity:.65}
 #unlockModal #toast{font:13px/1.6 var(--ui);margin:8px 0 0;color:var(--gold)}
@@ -889,7 +897,7 @@ button[data-view=ping]{gap:3px}
    <div class="mast"><div class="overline" lang="en">Loon · Routing</div><h1>Loon 规则</h1></div>
    <div class="insignia" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 4 3 5 5 9h4c2-4 5-5 5-9a7 7 0 0 0-7-7ZM10 21h4M12 2Q6 9 11 18M12 2q6 7 1 16"/></svg></div><div class="stellars" aria-hidden="true"><i style="left:5%;top:63%;--s:2px"></i><i style="left:12%;top:45%;--s:3px"></i><i style="left:18%;top:35%;--s:1px"></i><i style="left:20%;top:28%;--s:4px"></i><i style="left:26%;top:23%;--s:2px"></i><i style="left:23%;top:46%;--s:1px"></i><i style="left:29%;top:18%;--s:1px"></i><i style="left:39%;top:9%;--s:2px"></i><i style="left:48%;top:22%;--s:2px"></i><i style="left:50%;top:12%;--s:1px"></i><i style="left:61%;top:13%;--s:3px"></i><i style="left:68%;top:20%;--s:1px"></i><i style="left:70%;top:14%;--s:2px"></i><i style="left:77%;top:29%;--s:4px"></i><i style="left:80%;top:18%;--s:1px"></i><i style="left:85%;top:35%;--s:2px"></i><i style="left:92%;top:28%;--s:3px"></i><i style="left:96%;top:52%;--s:2px"></i></div></div></div><div class="flow"><div class="cloudbank" aria-hidden="true"></div><div class="bound field"><div class="auth"><div><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg><strong>专属配置与节点订阅</strong></div><button class="solid" id="unlock" type="button">验证并获取<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></button></div>
 <div class="sheet">
- <section class="catalog"><h2 class="section">分流规则<small lang="en">Rules</small></h2><div class="inline"><label class="lookup"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></svg><input id="find" type="search" autocomplete="off" aria-label="搜索规则、用途或文件名" placeholder="搜索规则、用途或文件名"><kbd>/</kbd></label><span id="total" role="status"></span></div>
+ <section class="catalog"><h2 class="section">分流规则<small lang="en">Rules</small><span id="metaStamp" class="meta-stamp" aria-live="polite"></span></h2><div class="inline"><label class="lookup"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></svg><input id="find" type="search" autocomplete="off" aria-label="搜索规则、用途或文件名" placeholder="搜索规则、用途或文件名"><kbd>/</kbd></label><span id="total" role="status"></span></div>
  <div id="lsr"></div><div id="nothing" hidden><p>没有找到匹配项</p><button id="clear">清除筛选</button></div><a href="#main" class="return">返回检索 ↑</a></section>
  <aside><div class="plug"><h2 class="section">DNS 插件<small lang="en">Plugin</small></h2><h3>Loon-China-DNS</h3>
  <p>为中国大陆常用服务提供 DNS 分流，支持阿里公共 DoH。</p><div class="plugact"><a href="loon://import?plugin=https%3A%2F%2Floon.rules.o-ous.com%2Fplugins%2FLoon-China-DNS.lpx">导入 Loon <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><button data-copy="https://loon.rules.o-ous.com/plugins/Loon-China-DNS.lpx"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15 5V4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h.5"/></svg>复制链接</button><a href="#routebox">接入线路 ↓</a></div></div>
@@ -931,7 +939,12 @@ button[data-view=ping]{gap:3px}
           <div class="tier-desc">包含 19 套原生分流规则集、DNS 防泄漏插件与策略组。新设备首选一键导入此项。</div>
           <div class="url-copy-box">
             <input type="text" id="configUrlInput" class="url-display-input" readonly>
-            <button class="btn-copy-tag" onclick="copyConfigUrl()">复制</button>
+            <button class="btn-copy-tag" type="button" onclick="copyConfigUrl()">复制</button>
+            <button class="btn-qr-tag" type="button" id="btnQrConfig" aria-expanded="false" aria-controls="qrConfigPanel" onclick="toggleQr('config')">二维码</button>
+          </div>
+          <div id="qrConfigPanel" class="qr-panel" hidden>
+            <div id="qrConfigFrame" class="qr-frame"></div>
+            <p class="qr-note">相机 / Loon 扫码导入完整配置（本地生成，零外链传输）</p>
           </div>
           <a id="btnImportConfig" href="#" class="btn-import-primary"> 一键导入完整配置 (Loon)</a>
         </div>
@@ -945,7 +958,12 @@ button[data-view=ping]{gap:3px}
           <div class="tier-desc">仅下发私有 Reality 节点列表，适用于保留用户原有规则或引入第三方分流配置。</div>
           <div class="url-copy-box">
             <input type="text" id="subUrlInput" class="url-display-input" readonly>
-            <button class="btn-copy-tag" onclick="copySubUrl()">复制</button>
+            <button class="btn-copy-tag" type="button" onclick="copySubUrl()">复制</button>
+            <button class="btn-qr-tag" type="button" id="btnQrSub" aria-expanded="false" aria-controls="qrSubPanel" onclick="toggleQr('sub')">二维码</button>
+          </div>
+          <div id="qrSubPanel" class="qr-panel" hidden>
+            <div id="qrSubFrame" class="qr-frame"></div>
+            <p class="qr-note">相机 / Loon 扫码导入节点列表（本地生成，零外链传输）</p>
           </div>
           <a id="btnImportLoon" href="#" class="btn-import-secondary"> 仅导入节点列表 (Loon)</a>
         </div>
@@ -1094,6 +1112,8 @@ const modal = document.getElementById('unlockModal');
         // 2. 节点列表订阅
         subUrlInput.value = data.subscription_url;
         btnImportLoon.href = data.import_url || `loon://import?nodelist=${encodeURIComponent(data.subscription_url)}`;
+        renderQrInto('qrConfigFrame', btnImportConfig.href);
+        renderQrInto('qrSubFrame', btnImportLoon.href);
         showToast('🎉 解锁成功！');
       } catch (err) {
         showError('网络请求失败，请稍后重试');
@@ -1131,7 +1151,90 @@ const modal = document.getElementById('unlockModal');
   try{await navigator.clipboard.writeText(field.value);return true}
   catch{field.focus();field.select();showToast('已选中链接，请手动复制');return false}
  }
+ function buildOfflineQrSvg(text){
+  const bytes=Array.from(new TextEncoder().encode(String(text||'')));
+  const CAPS=[null,[26,7,1,19,0,0],[44,10,1,34,0,0],[70,15,1,55,0,0],[100,20,1,80,0,0],[134,26,1,108,0,0],[172,18,2,68,0,0],[196,20,2,78,0,0],[242,24,2,97,0,0],[292,30,2,116,0,0],[346,18,2,68,2,69],[404,20,4,81,0,0],[466,24,2,92,2,93],[532,26,4,107,0,0],[581,30,3,115,1,116]];
+  const ALIGN=[[],[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66]];
+  const E=new Uint8Array(512),L=new Uint8Array(256);
+  for(let i=0,x=1;i<255;i++){E[i]=x;L[x]=i;x<<=1;if(x&0x100)x^=0x11d}
+  for(let i=255;i<512;i++)E[i]=E[i-255];
+  const mul=(a,b)=>(a&&b?E[L[a]+L[b]]:0);
+  const rs=(d,n)=>{let g=[1];for(let i=0;i<n;i++){const nx=new Array(g.length+1).fill(0);for(let j=0;j<g.length;j++){nx[j]^=g[j];nx[j+1]^=mul(g[j],E[i])}g=nx}const o=new Uint8Array(d.length+n);o.set(d);for(let i=0;i<d.length;i++){const c=o[i];if(!c)continue;for(let j=0;j<g.length;j++)o[i+j]^=mul(g[j],c)}return Array.from(o.slice(d.length))};
+  let ver=0;
+  for(let v=1;v<CAPS.length;v++){const cap=CAPS[v][2]*CAPS[v][3]+CAPS[v][4]*CAPS[v][5];if(Math.ceil((4+(v<=9?8:16)+bytes.length*8)/8)<=cap){ver=v;break}}
+  if(!ver)return'';
+  const[,ecLen,g1b,g1d,g2b,g2d]=CAPS[ver],cap=g1b*g1d+g2b*g2d,bits=[];
+  const push=(v,l)=>{for(let i=l-1;i>=0;i--)bits.push((v>>>i)&1)};
+  push(4,4);push(bytes.length,ver<=9?8:16);for(const b of bytes)push(b,8);
+  for(let i=0;i<4&&bits.length<cap*8;i++)bits.push(0);
+  while(bits.length%8)bits.push(0);
+  const db=[];for(let i=0;i<bits.length;i+=8){let v=0;for(let j=0;j<8;j++)v=(v<<1)|bits[i+j];db.push(v)}
+  for(let p=0;db.length<cap;p++)db.push(p&1?0x11:0xec);
+  const bl=[],eb=[];let off=0;
+  for(let i=0;i<g1b;i++){const d=db.slice(off,off+g1d);off+=g1d;bl.push(d);eb.push(rs(d,ecLen))}
+  for(let i=0;i<g2b;i++){const d=db.slice(off,off+g2d);off+=g2d;bl.push(d);eb.push(rs(d,ecLen))}
+  const cw=[],maxD=Math.max(g1d,g2d);
+  for(let i=0;i<maxD;i++)for(const b of bl)if(i<b.length)cw.push(b[i]);
+  for(let i=0;i<ecLen;i++)for(const e of eb)cw.push(e[i]);
+  const sz=ver*4+17,mat=Array.from({length:sz},()=>new Int8Array(sz)),fn=Array.from({length:sz},()=>new Uint8Array(sz));
+  const sf=(r,c,v)=>{if(r>=0&&r<sz&&c>=0&&c<sz){mat[r][c]=v?1:0;fn[r][c]=1}};
+  const finder=(r0,c0)=>{for(let dr=-1;dr<=7;dr++)for(let dc=-1;dc<=7;dc++){const r=r0+dr,c=c0+dc;if(r<0||r>=sz||c<0||c>=sz)continue;const o=dr>=0&&dr<=6&&dc>=0&&dc<=6,b=dr===0||dr===6||dc===0||dc===6,m=dr>=2&&dr<=4&&dc>=2&&dc<=4;sf(r,c,o&&(b||m)?1:0)}};
+  finder(0,0);finder(0,sz-7);finder(sz-7,0);
+  for(let i=8;i<sz-8;i++){sf(6,i,i%2===0?1:0);sf(i,6,i%2===0?1:0)}
+  for(const r0 of ALIGN[ver])for(const c0 of ALIGN[ver]){if((r0===6&&c0===6)||(r0===6&&c0===sz-7)||(r0===sz-7&&c0===6))continue;for(let dr=-2;dr<=2;dr++)for(let dc=-2;dc<=2;dc++)sf(r0+dr,c0+dc,Math.max(Math.abs(dr),Math.abs(dc))!==1?1:0)}
+  for(let i=0;i<=8;i++)if(i!==6){sf(8,i,0);sf(i,8,0)}
+  for(let i=0;i<8;i++){sf(8,sz-1-i,0);if(i<7)sf(sz-1-i,8,0)}
+  sf(sz-8,8,1);
+  if(ver>=7){let rem=ver;for(let i=0;i<12;i++)rem=(rem<<1)^((rem>>>11)*0x1f25);const vb=(ver<<12)|rem;for(let i=0;i<18;i++){const bit=(vb>>>i)&1,a=sz-11+(i%3),b=Math.floor(i/3);sf(a,b,bit);sf(b,a,bit)}}
+  const ab=[];for(const w of cw)for(let i=7;i>=0;i--)ab.push((w>>>i)&1);
+  let bi=0,up=true;
+  for(let c=sz-1;c>=1;c-=2){if(c===6)c=5;for(let st=0;st<sz;st++){const r=up?sz-1-st:st;for(let dc=0;dc<2;dc++){const cc=c-dc;if(!fn[r][cc])mat[r][cc]=bi<ab.length?ab[bi++]:0}}up=!up}
+  const mf=[(r,c)=>(r+c)%2===0,(r)=>r%2===0,(_,c)=>c%3===0,(r,c)=>(r+c)%3===0,(r,c)=>(Math.floor(r/2)+Math.floor(c/3))%2===0,(r,c)=>((r*c)%2)+((r*c)%3)===0,(r,c)=>(((r*c)%2)+((r*c)%3))%2===0,(r,c)=>(((r+c)%2)+((r*c)%3))%2===0];
+  const cA=[[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+  const cB=[[sz-1,8],[sz-2,8],[sz-3,8],[sz-4,8],[sz-5,8],[sz-6,8],[sz-7,8],[8,sz-8],[8,sz-7],[8,sz-6],[8,sz-5],[8,sz-4],[8,sz-3],[8,sz-2],[8,sz-1]];
+  let best=null,bestSc=Infinity;
+  for(let mi=0;mi<8;mi++){
+   const m=mat.map(row=>Int8Array.from(row));
+   for(let r=0;r<sz;r++)for(let c=0;c<sz;c++)if(!fn[r][c]&&mf[mi](r,c))m[r][c]^=1;
+   const fd=(1<<3)|mi;let rem=fd;for(let i=0;i<10;i++)rem=(rem<<1)^((rem>>>9)*0x537);const fb=((fd<<10)|rem)^0x5412;
+   for(let i=0;i<15;i++){const bit=(fb>>>(14-i))&1;m[cA[i][0]][cA[i][1]]=bit;m[cB[i][0]][cB[i][1]]=bit}
+   let sc=0,dk=0;
+   for(let r=0;r<sz;r++){let rR=1,rC=1;for(let c=1;c<sz;c++){if(m[r][c]===m[r][c-1]){rR++;if(rR===5)sc+=3;else if(rR>5)sc++}else rR=1;if(m[c][r]===m[c-1][r]){rC++;if(rC===5)sc+=3;else if(rC>5)sc++}else rC=1}}
+   for(let r=0;r<sz-1;r++)for(let c=0;c<sz-1;c++){const s=m[r][c]+m[r][c+1]+m[r+1][c]+m[r+1][c+1];if(s===0||s===4)sc+=3}
+   for(let r=0;r<sz;r++)for(let c=0;c<sz;c++)if(m[r][c])dk++;
+   sc+=Math.floor(Math.abs((dk*100)/(sz*sz)-50)/5)*10;
+   if(sc<bestSc){bestSc=sc;best=m}
+  }
+  const qz=4,dim=sz+qz*2;let d='';
+  for(let r=0;r<sz;r++)for(let c=0;c<sz;c++)if(best[r][c])d+='M'+(c+qz)+','+(r+qz)+'h1v1h-1z';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+dim+' '+dim+'" shape-rendering="crispEdges" role="img" aria-label="订阅导入二维码"><rect width="'+dim+'" height="'+dim+'" fill="#fff"/><path d="'+d+'" fill="#111"/></svg>';
+ }
+ function renderQrInto(frameId,url){
+  const el=document.getElementById(frameId);
+  if(el&&url)el.innerHTML=buildOfflineQrSvg(url);
+ }
+ function toggleQr(kind){
+  const panel=document.getElementById(kind==='config'?'qrConfigPanel':'qrSubPanel');
+  const btn=document.getElementById(kind==='config'?'btnQrConfig':'btnQrSub');
+  if(!panel||!btn)return;
+  const open=panel.hidden;
+  panel.hidden=!open;
+  btn.setAttribute('aria-expanded',String(open));
+ }
  document.getElementById('unlock').addEventListener('click',openUnlockModal);
+ fetch('/diagnostics/manifest.json').then(r=>r.ok?r.json():null).then(m=>{
+  if(!m||!m.rulesets)return;
+  const sets=Object.values(m.rulesets);
+  const ruleSum=sets.reduce((acc,s)=>acc+(Number(s.total_rules)||0),0);
+  const dateStr=typeof m.build_timestamp==='string'?m.build_timestamp.slice(0,10):'';
+  const stamp=document.getElementById('metaStamp');
+  if(stamp){
+   const parts=[sets.length+' 套规则集'];
+   if(ruleSum>0)parts.push(ruleSum.toLocaleString('en-US')+' 条规则');
+   if(dateStr)parts.push('更新于 '+dateStr);
+   stamp.textContent=parts.join(' · ');
+  }
+ }).catch(()=>{});
 
 </script>
 <script>
