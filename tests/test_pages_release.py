@@ -125,7 +125,74 @@ class PagesReleaseTests(unittest.TestCase):
             self.assertFalse(pages.is_current_release(root, opener=open_current))
             current_files['functions/api/unlock.js'] = removed
             with self.assertRaises(urllib.error.URLError):
-                pages.is_current_release(root, opener=MagicMock(side_effect=urllib.error.URLError("offline")))
+                pages.is_current_release(root, opener=MagicMock(side_effect=urllib.error.URLError("offline")), sleep=lambda _: None)
+
+    def test_is_current_release_retries_transient_503_and_fails_fast_on_auth_errors(self):
+        with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(io.StringIO()):
+            root = Path(directory) / 'dist'
+            root.mkdir()
+            self.make_bundle(root)
+            sha = "b" * 40
+            current_files = {'dist/' + p.relative_to(root).as_posix(): p.read_bytes()
+                             for p in root.rglob("*") if p.is_file()}
+            current_files['functions/api/unlock.js'] = b'export const fixture = 1;\n'
+            for name, body in current_files.items():
+                path = root.parent / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(body)
+
+            # 1. Transient 503 on Raw (2 failures -> 3rd succeeds) + 502 on ref API (1 failure -> 2nd succeeds)
+            ref_hits = {"n": 0}
+            raw_hits = {"n": 0}
+            sleeps = []
+
+            def flaky_opener(request, **kwargs):
+                response = MagicMock()
+                response.status = 200
+                if request.full_url == pages.MAIN_REF_API:
+                    ref_hits["n"] += 1
+                    if ref_hits["n"] == 1:
+                        raise urllib.error.HTTPError(request.full_url, 502, "Bad Gateway", {}, None)
+                    body = json.dumps({"object": {"sha": sha}}).encode()
+                elif '/git/trees/' in request.full_url:
+                    body = json.dumps({'truncated': False, 'tree': [
+                        {'path': name, 'type': 'blob'} for name in current_files]}).encode()
+                else:
+                    prefix = f"https://raw.githubusercontent.com/o-ocn/loon-rules/{sha}/"
+                    rel = request.full_url.removeprefix(prefix)
+                    if rel == "dist/index.html":
+                        raw_hits["n"] += 1
+                        if raw_hits["n"] <= 2:
+                            raise urllib.error.HTTPError(request.full_url, 503, "Backend.max_conn reached", {}, None)
+                    body = current_files[rel]
+                response.read.return_value = body
+                response.__enter__.return_value = response
+                return response
+
+            self.assertTrue(pages.is_current_release(root, opener=flaky_opener, sleep=sleeps.append))
+            self.assertEqual(ref_hits["n"], 2)
+            self.assertEqual(raw_hits["n"], 3)
+            self.assertEqual(sleeps, [2, 2, 5])
+
+            # 2. Persistent 503 exhausts retries and fails
+            exhausted_sleeps = []
+            always_503 = MagicMock(side_effect=urllib.error.HTTPError(pages.MAIN_REF_API, 503, "Backend.max_conn reached", {}, None))
+            with self.assertRaises(urllib.error.HTTPError) as ctx:
+                pages.is_current_release(root, opener=always_503, sleep=exhausted_sleeps.append)
+            self.assertEqual(ctx.exception.code, 503)
+            self.assertEqual(always_503.call_count, 3)
+            self.assertEqual(exhausted_sleeps, [2, 5])
+
+            # 3. Non-transient HTTP errors (401/403/404) fail immediately without retry
+            for code in (401, 403, 404):
+                with self.subTest(code=code):
+                    no_sleeps = []
+                    auth_err = MagicMock(side_effect=urllib.error.HTTPError(pages.MAIN_REF_API, code, "Client Error", {}, None))
+                    with self.assertRaises(urllib.error.HTTPError) as ctx:
+                        pages.is_current_release(root, opener=auth_err, sleep=no_sleeps.append)
+                    self.assertEqual(ctx.exception.code, code)
+                    self.assertEqual(auth_err.call_count, 1)
+                    self.assertEqual(no_sleeps, [])
 
     def test_deployment_is_separate_and_requires_successful_rule_checks(self):
         workflow = yaml.load((ROOT / ".github/workflows/sync-and-build.yml").read_text(encoding="utf-8"), Loader=yaml.BaseLoader)

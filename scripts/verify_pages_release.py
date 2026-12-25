@@ -15,6 +15,28 @@ from urllib.parse import urlsplit
 PAGES_BASE = "https://loon.rules.o-ous.com/"
 REQUEST_HEADERS = {"User-Agent": "Loon-Rules-Release-Check/1.0"}
 MAIN_REF_API = "https://api.github.com/repos/o-ocn/loon-rules/git/ref/heads/main"
+TRANSIENT_HTTP_CODES = frozenset({429, 500, 502, 503, 504})
+RETRY_DELAYS = (2, 5)
+
+
+def _read_url(request, *, opener, timeout=15, attempts=3, retry_delays=RETRY_DELAYS, sleep=time.sleep):
+    total_attempts = max(1, attempts)
+    for attempt in range(total_attempts):
+        try:
+            with opener(request, timeout=timeout) as response:
+                return response.read()
+        except urllib.error.HTTPError as error:
+            if error.code not in TRANSIENT_HTTP_CODES or attempt + 1 >= total_attempts:
+                raise
+            delay = retry_delays[min(attempt, len(retry_delays) - 1)]
+            print(f"[RETRY] Transient HTTP {error.code} ({attempt + 1}/{total_attempts}); retrying in {delay}s...")
+            sleep(delay)
+        except (urllib.error.URLError, TimeoutError, OSError) as error:
+            if attempt + 1 >= total_attempts:
+                raise
+            delay = retry_delays[min(attempt, len(retry_delays) - 1)]
+            print(f"[RETRY] Transient network error {type(error).__name__} ({attempt + 1}/{total_attempts}); retrying in {delay}s...")
+            sleep(delay)
 
 
 def public_body(relative, data):
@@ -58,20 +80,30 @@ def release_files(dist_dir):
     return files
 
 
-def is_current_release(dist_dir, *, opener=urllib.request.urlopen):
+def is_current_release(dist_dir, *, opener=urllib.request.urlopen, attempts=3, sleep=time.sleep):
     """Reject an old run before it can overwrite newer rule or portal content."""
     root = Path(dist_dir)
     headers = dict(REQUEST_HEADERS)
     if os.environ.get("GH_TOKEN"):
         headers["Authorization"] = "Bearer " + os.environ["GH_TOKEN"]
-    with opener(urllib.request.Request(MAIN_REF_API, headers=headers), timeout=15) as response:
-        sha = json.loads(response.read())["object"]["sha"]
+    ref_body = _read_url(
+        urllib.request.Request(MAIN_REF_API, headers=headers),
+        opener=opener,
+        attempts=attempts,
+        sleep=sleep,
+    )
+    sha = json.loads(ref_body)["object"]["sha"]
     if not re.fullmatch(r"[0-9a-f]{40}", sha):
         raise ValueError("GitHub returned an invalid main revision")
     release_files(root)
     tree_url = f"https://api.github.com/repos/o-ocn/loon-rules/git/trees/{sha}?recursive=1"
-    with opener(urllib.request.Request(tree_url, headers=headers), timeout=15) as response:
-        tree = json.loads(response.read())
+    tree_body = _read_url(
+        urllib.request.Request(tree_url, headers=headers),
+        opener=opener,
+        attempts=attempts,
+        sleep=sleep,
+    )
+    tree = json.loads(tree_body)
     if tree.get('truncated'):
         raise ValueError('GitHub release file listing is incomplete')
     expected = {entry['path'] for entry in tree['tree'] if entry['type'] == 'blob'
@@ -91,8 +123,12 @@ def is_current_release(dist_dir, *, opener=urllib.request.urlopen):
     for relative, path in sorted(files.items()):
         url = f"https://raw.githubusercontent.com/o-ocn/loon-rules/{sha}/{relative}"
         # The GitHub token is never sent to Raw or Cloudflare.
-        with opener(urllib.request.Request(url, headers=REQUEST_HEADERS), timeout=15) as response:
-            remote = response.read()
+        remote = _read_url(
+            urllib.request.Request(url, headers=REQUEST_HEADERS),
+            opener=opener,
+            attempts=attempts,
+            sleep=sleep,
+        )
         if remote.replace(b"\r\n", b"\n") != path.read_bytes().replace(b"\r\n", b"\n"):
             print("[SKIP] This bundle is superseded by the current main release; deployment skipped.")
             return False
