@@ -498,6 +498,8 @@
 
 ## 八、已知风险、真机边界与未验证项 (UNVERIFIED)
 
+- **2026-12-26 主上游 `blackmatrix7/ios_rule_script` 归档只读备忘（未改规则、生产正常）**：已核实主上游 `blackmatrix7/ios_rule_script`（GPL-2.0）最后一次推送为 `2026-10-27`（最终 `master` 提交 `0b6897dc17e0c513d25449c935a9694818e32f0c`），并于 **`2026-11-28` 由作者归档为只读**；现有 Raw 链接仍可正常读取、手机端 19 套规则均健康，暂不全量换源。经 DSH 双模型（`gpt-6.3-astra`、`qwen/glm-5.4`）只读会诊确认：**严禁**将 `GPL-3.0`（`MetaCubeX/meta-rules-dat`）或 `AGPL-3.0`（`Sukka`）混编进当前 `GPL-2.0` 公开规则集，也不复制无协议的 `luestr/ShuntRules`；同时因 `build.py` 的 `FATAL SHADOWING` 硬门禁，暂不接入自动追新 `v2fly` 上游。同日本地只读对比 `v2fly`（`2c22408b`）与 `dist/AI-Overseas.lsr`（48 条）确认核心主域已全覆盖，并通过 `loon-ios` MCP 实测 iPhone Gemini App 发送对话：聊天主接口 `robinfrontend-pa.googleapis.com` 精准命中 `AI-Overseas -> AI`，其余均为 Google 通用账号/推送接口（走 `Google -> US Test`），此前对比中未收录的 4 个 Google AI 辅助接口零触发，确认无实际影响、维持规则零改动。
+
 - **2026-12-25 门户解锁与离线二维码真机体验（待核实）**：`https://loon.rules.o-ous.com/` 的密码解锁、离线 ISO/IEC 18004 SVG 二维码真机 iPhone 相机/Loon 扫码导入、关闭弹窗清空状态与跨子域 `fuyu_theme` 同步已通过自动化单测与线上端点核验，但真机 iPhone Safari / Loon 实扫与点击导入手感标为**待核实**；统一解锁密码与 VMISS 订阅 Token 轮换经所有者确认本阶段暂缓。
 
 - **HomeKit门铃与连接记录边界（2026-10-28收束）**：所有者反馈门铃画面有卡顿；现有截图按FINAL过滤，辅助服务记录不足以识别门铃的实际视频链路。尚缺同局域网/远程场景和关闭Loon后的同网对照，不能把连接存续30秒/60秒等同DNS或首帧耗时；未为该反馈修改规则、DNS、QUIC或STUN，原因与修复效果均未确认。与新版Script有关的旧手机导入结果、门户动态交付与真机体验也仍未验。
