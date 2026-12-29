@@ -7,14 +7,14 @@
     "review": 50,
     "block": 50
   },
-  "generated_at": "2026-12-25T08:26:52.358043+00:00",
+  "generated_at": "2026-12-29T08:59:52.873249+00:00",
   "kpi": {
-    "total_aggregated_upstream": 108252,
-    "production_covered_count": 2916,
-    "new_candidate_count": 105336,
-    "simulated_auto_pass_count": 29,
+    "total_aggregated_upstream": 108708,
+    "production_covered_count": 2917,
+    "new_candidate_count": 105791,
+    "simulated_auto_pass_count": 274,
     "simulated_review_count": 126,
-    "simulated_block_count": 105181,
+    "simulated_block_count": 105391,
     "auto_decision_coverage_pct": 99.88
   },
   "health_status": {
@@ -37,9 +37,9 @@
     "loyalsoldier_direct": {
       "name": "Loyalsoldier-Direct",
       "url": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/direct.txt",
-      "last_synced_at": "2026-12-25T08:26:52.358043+00:00",
-      "content_hash": "d35d24df5312bd7390976f4e63098ac1579366f722eb914cff41d33b85964829",
-      "rule_count": 108045,
+      "last_synced_at": "2026-12-29T08:59:52.873249+00:00",
+      "content_hash": "c314679e3de7af31f5468c5cdcda60fa83376cfacf135845a130e941ce819c29",
+      "rule_count": 108543,
       "used_cache": false,
       "consecutive_cache_count": 0,
       "status": "synced_shadow"
@@ -351,6 +351,816 @@
       }
     },
     {
+      "rule": "DOMAIN-SUFFIX,4008-517-517.cn",
+      "type": "DOMAIN-SUFFIX",
+      "pattern": "4008-517-517.cn",
+      "sources": [
+        "loyalsoldier_direct"
+      ],
+      "decision": "AUTO_PASS",
+      "confidence_score": 85,
+      "stage": "CONFIDENCE_SCORE",
+      "reason": "High confidence (85 >= 85), simulated auto-pass",
+      "already_in_production": false,
+      "score_details": {
+        "consensus_score": 25,
+        "conflict_safety_score": 20,
+        "matrix_score": 30,
+        "dns_score": 10,
+        "total_confidence": 85,
+        "required_threshold": 85,
+        "quarantine_floor": 50
+      }
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,a.alimama.cn",
+      "type": "DOMAIN-SUFFIX",
+      "pattern": "a.alimama.cn",
+      "sources": [
+        "loyalsoldier_direct"
+      ],
+      "decision": "AUTO_PASS",
+      "confidence_score": 85,
+      "stage": "CONFIDENCE_SCORE",
+      "reason": "High confidence (85 >= 85), simulated auto-pass",
+      "already_in_production": false,
+      "score_details": {
+        "consensus_score": 25,
+        "conflict_safety_score": 20,
+        "matrix_score": 30,
+        "dns_score": 10,
+        "total_confidence": 85,
+        "required_threshold": 85,
+        "quarantine_floor": 50
+      }
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,a2z.org.cn",
+      "type": "DOMAIN-SUFFIX",
+      "pattern": "a2z.org.cn",
+      "sources": [
+        "loyalsoldier_direct"
+      ],
+      "decision": "AUTO_PASS",
+      "confidence_score": 85,
+      "stage": "CONFIDENCE_SCORE",
+      "reason": "High confidence (85 >= 85), simulated auto-pass",
+      "already_in_production": false,
+      "score_details": {
+        "consensus_score": 25,
+        "conflict_safety_score": 20,
+        "matrix_score": 30,
+        "dns_score": 10,
+        "total_confidence": 85,
+        "required_threshold": 85,
+        "quarantine_floor": 50
+      }
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,ad-cdn.qtfm.cn",
+      "type": "DOMAIN-SUFFIX",
+      "pattern": "ad-cdn.qtfm.cn",
+      "sources": [
+        "loyalsoldier_direct"
+      ],
+      "decision": "AUTO_PASS",
+      "confidence_score": 85,
+      "stage": "CONFIDENCE_SCORE",
+      "reason": "High confidence (85 >= 85), simulated auto-pass",
+      "already_in_production": false,
+      "score_details": {
+        "consensus_score": 25,
+        "conflict_safety_score": 20,
+        "matrix_score": 30,
+        "dns_score": 10,
+        "total_confidence": 85,
+        "required_threshold": 85,
+        "quarantine_floor": 50
+      }
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,ad.browser.qq.com",
+      "type": "DOMAIN-SUFFIX",
+      "pattern": "ad.browser.qq.com",
+      "sources": [
+        "loyalsoldier_direct"
+      ],
+      "decision": "AUTO_PASS",
+      "confidence_score": 85,
+      "stage": "CONFIDENCE_SCORE",
+      "reason": "High confidence (85 >= 85), simulated auto-pass",
+      "already_in_production": false,
+      "score_details": {
+        "consensus_score": 25,
+        "conflict_safety_score": 20,
+        "matrix_score": 30,
+        "dns_score": 10,
+        "total_confidence": 85,
+        "required_threshold": 85,
+        "quarantine_floor": 50
+      }
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,ad.qq.com",
+      "type": "DOMAIN-SUFFIX",
+      "pattern": "ad.qq.com",
+      "sources": [
+        "loyalsoldier_direct"
+      ],
+      "decision": "AUTO_PASS",
+      "confidence_score": 85,
+      "stage": "CONFIDENCE_SCORE",
+      "reason": "High confidence (85 >= 85), simulated auto-pass",
+      "already_in_production": false,
+      "score_details": {
+        "consensus_score": 25,
+        "conflict_safety_score": 20,
+        "matrix_score": 30,
+        "dns_score": 10,
+        "total_confidence": 85,
+        "required_threshold": 85,
+        "quarantine_floor": 50
+      }
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,ad.qtfm.cn",
+      "type": "DOMAIN-SUFFIX",
+      "pattern": "ad.qtfm.cn",
+      "sources": [
+        "loyalsoldier_direct"
+      ],
+      "decision": "AUTO_PASS",
+      "confidence_score": 85,
+      "stage": "CONFIDENCE_SCORE",
+      "reason": "High confidence (85 >= 85), simulated auto-pass",
+      "already_in_production": false,
+      "score_details": {
+        "consensus_score": 25,
+        "conflict_safety_score": 20,
+        "matrix_score": 30,
+        "dns_score": 10,
+        "total_confidence": 85,
+        "required_threshold": 85,
+        "quarantine_floor": 50
+      }
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,ad.qun.qq.com",
+      "type": "DOMAIN-SUFFIX",
+      "pattern": "ad.qun.qq.com",
+      "sources": [
+        "loyalsoldier_direct"
+      ],
+      "decision": "AUTO_PASS",
+      "confidence_score": 85,
+      "stage": "CONFIDENCE_SCORE",
+      "reason": "High confidence (85 >= 85), simulated auto-pass",
+      "already_in_production": false,
+      "score_details": {
+        "consensus_score": 25,
+        "conflict_safety_score": 20,
+        "matrix_score": 30,
+        "dns_score": 10,
+        "total_confidence": 85,
+        "required_threshold": 85,
+        "quarantine_floor": 50
+      }
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,ad.sina.com.cn",
+      "type": "DOMAIN-SUFFIX",
+      "pattern": "ad.sina.com.cn",
+      "sources": [
+        "loyalsoldier_direct"
+      ],
+      "decision": "AUTO_PASS",
+      "confidence_score": 85,
+      "stage": "CONFIDENCE_SCORE",
+      "reason": "High confidence (85 >= 85), simulated auto-pass",
+      "already_in_production": false,
+      "score_details": {
+        "consensus_score": 25,
+        "conflict_safety_score": 20,
+        "matrix_score": 30,
+        "dns_score": 10,
+        "total_confidence": 85,
+        "required_threshold": 85,
+        "quarantine_floor": 50
+      }
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,ad.us.sinaimg.cn",
+      "type": "DOMAIN-SUFFIX",
+      "pattern": "ad.us.sinaimg.cn",
+      "sources": [
+        "loyalsoldier_direct"
+      ],
+      "decision": "AUTO_PASS",
+      "confidence_score": 85,
+      "stage": "CONFIDENCE_SCORE",
+      "reason": "High confidence (85 >= 85), simulated auto-pass",
+      "already_in_production": false,
+      "score_details": {
+        "consensus_score": 25,
+        "conflict_safety_score": 20,
+        "matrix_score": 30,
+        "dns_score": 10,
+        "total_confidence": 85,
+        "required_threshold": 85,
+        "quarantine_floor": 50
+      }
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,ad.weixin.qq.com",
+      "type": "DOMAIN-SUFFIX",
+      "pattern": "ad.weixin.qq.com",
+      "sources": [
+        "loyalsoldier_direct"
+      ],
+      "decision": "AUTO_PASS",
+      "confidence_score": 85,
+      "stage": "CONFIDENCE_SCORE",
+      "reason": "High confidence (85 >= 85), simulated auto-pass",
+      "already_in_production": false,
+      "score_details": {
+        "consensus_score": 25,
+        "conflict_safety_score": 20,
+        "matrix_score": 30,
+        "dns_score": 10,
+        "total_confidence": 85,
+        "required_threshold": 85,
+        "quarantine_floor": 50
+      }
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,adash-c.m.taobao.com",
+      "type": "DOMAIN-SUFFIX",
+      "pattern": "adash-c.m.taobao.com",
+      "sources": [
+        "loyalsoldier_direct"
+      ],
+      "decision": "AUTO_PASS",
+      "confidence_score": 85,
+      "stage": "CONFIDENCE_SCORE",
+      "reason": "High confidence (85 >= 85), simulated auto-pass",
+      "already_in_production": false,
+      "score_details": {
+        "consensus_score": 25,
+        "conflict_safety_score": 20,
+        "matrix_score": 30,
+        "dns_score": 10,
+        "total_confidence": 85,
+        "required_threshold": 85,
+        "quarantine_floor": 50
+      }
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,adash-c.ut.taobao.com",
+      "type": "DOMAIN-SUFFIX",
+      "pattern": "adash-c.ut.taobao.com",
+      "sources": [
+        "loyalsoldier_direct"
+      ],
+      "decision": "AUTO_PASS",
+      "confidence_score": 85,
+      "stage": "CONFIDENCE_SCORE",
+      "reason": "High confidence (85 >= 85), simulated auto-pass",
+      "already_in_production": false,
+      "score_details": {
+        "consensus_score": 25,
+        "conflict_safety_score": 20,
+        "matrix_score": 30,
+        "dns_score": 10,
+        "total_confidence": 85,
+        "required_threshold": 85,
+        "quarantine_floor": 50
+      }
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,adash.m.taobao.com",
+      "type": "DOMAIN-SUFFIX",
+      "pattern": "adash.m.taobao.com",
+      "sources": [
+        "loyalsoldier_direct"
+      ],
+      "decision": "AUTO_PASS",
+      "confidence_score": 85,
+      "stage": "CONFIDENCE_SCORE",
+      "reason": "High confidence (85 >= 85), simulated auto-pass",
+      "already_in_production": false,
+      "score_details": {
+        "consensus_score": 25,
+        "conflict_safety_score": 20,
+        "matrix_score": 30,
+        "dns_score": 10,
+        "total_confidence": 85,
+        "required_threshold": 85,
+        "quarantine_floor": 50
+      }
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,adashbc.m.taobao.com",
+      "type": "DOMAIN-SUFFIX",
+      "pattern": "adashbc.m.taobao.com",
+      "sources": [
+        "loyalsoldier_direct"
+      ],
+      "decision": "AUTO_PASS",
+      "confidence_score": 85,
+      "stage": "CONFIDENCE_SCORE",
+      "reason": "High confidence (85 >= 85), simulated auto-pass",
+      "already_in_production": false,
+      "score_details": {
+        "consensus_score": 25,
+        "conflict_safety_score": 20,
+        "matrix_score": 30,
+        "dns_score": 10,
+        "total_confidence": 85,
+        "required_threshold": 85,
+        "quarantine_floor": 50
+      }
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,adashbc.ut.taobao.com",
+      "type": "DOMAIN-SUFFIX",
+      "pattern": "adashbc.ut.taobao.com",
+      "sources": [
+        "loyalsoldier_direct"
+      ],
+      "decision": "AUTO_PASS",
+      "confidence_score": 85,
+      "stage": "CONFIDENCE_SCORE",
+      "reason": "High confidence (85 >= 85), simulated auto-pass",
+      "already_in_production": false,
+      "score_details": {
+        "consensus_score": 25,
+        "conflict_safety_score": 20,
+        "matrix_score": 30,
+        "dns_score": 10,
+        "total_confidence": 85,
+        "required_threshold": 85,
+        "quarantine_floor": 50
+      }
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,adashx.m.taobao.com",
+      "type": "DOMAIN-SUFFIX",
+      "pattern": "adashx.m.taobao.com",
+      "sources": [
+        "loyalsoldier_direct"
+      ],
+      "decision": "AUTO_PASS",
+      "confidence_score": 85,
+      "stage": "CONFIDENCE_SCORE",
+      "reason": "High confidence (85 >= 85), simulated auto-pass",
+      "already_in_production": false,
+      "score_details": {
+        "consensus_score": 25,
+        "conflict_safety_score": 20,
+        "matrix_score": 30,
+        "dns_score": 10,
+        "total_confidence": 85,
+        "required_threshold": 85,
+        "quarantine_floor": 50
+      }
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,adashx.ut.amap.com",
+      "type": "DOMAIN-SUFFIX",
+      "pattern": "adashx.ut.amap.com",
+      "sources": [
+        "loyalsoldier_direct"
+      ],
+      "decision": "AUTO_PASS",
+      "confidence_score": 85,
+      "stage": "CONFIDENCE_SCORE",
+      "reason": "High confidence (85 >= 85), simulated auto-pass",
+      "already_in_production": false,
+      "score_details": {
+        "consensus_score": 25,
+        "conflict_safety_score": 20,
+        "matrix_score": 30,
+        "dns_score": 10,
+        "total_confidence": 85,
+        "required_threshold": 85,
+        "quarantine_floor": 50
+      }
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,adashx.ut.ele.me",
+      "type": "DOMAIN-SUFFIX",
+      "pattern": "adashx.ut.ele.me",
+      "sources": [
+        "loyalsoldier_direct"
+      ],
+      "decision": "AUTO_PASS",
+      "confidence_score": 85,
+      "stage": "CONFIDENCE_SCORE",
+      "reason": "High confidence (85 >= 85), simulated auto-pass",
+      "already_in_production": false,
+      "score_details": {
+        "consensus_score": 25,
+        "conflict_safety_score": 20,
+        "matrix_score": 30,
+        "dns_score": 10,
+        "total_confidence": 85,
+        "required_threshold": 85,
+        "quarantine_floor": 50
+      }
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,adashx4ae.ut.taobao.com",
+      "type": "DOMAIN-SUFFIX",
+      "pattern": "adashx4ae.ut.taobao.com",
+      "sources": [
+        "loyalsoldier_direct"
+      ],
+      "decision": "AUTO_PASS",
+      "confidence_score": 85,
+      "stage": "CONFIDENCE_SCORE",
+      "reason": "High confidence (85 >= 85), simulated auto-pass",
+      "already_in_production": false,
+      "score_details": {
+        "consensus_score": 25,
+        "conflict_safety_score": 20,
+        "matrix_score": 30,
+        "dns_score": 10,
+        "total_confidence": 85,
+        "required_threshold": 85,
+        "quarantine_floor": 50
+      }
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,adashx4yt.m.taobao.com",
+      "type": "DOMAIN-SUFFIX",
+      "pattern": "adashx4yt.m.taobao.com",
+      "sources": [
+        "loyalsoldier_direct"
+      ],
+      "decision": "AUTO_PASS",
+      "confidence_score": 85,
+      "stage": "CONFIDENCE_SCORE",
+      "reason": "High confidence (85 >= 85), simulated auto-pass",
+      "already_in_production": false,
+      "score_details": {
+        "consensus_score": 25,
+        "conflict_safety_score": 20,
+        "matrix_score": 30,
+        "dns_score": 10,
+        "total_confidence": 85,
+        "required_threshold": 85,
+        "quarantine_floor": 50
+      }
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,adashxgc.ut.taobao.com",
+      "type": "DOMAIN-SUFFIX",
+      "pattern": "adashxgc.ut.taobao.com",
+      "sources": [
+        "loyalsoldier_direct"
+      ],
+      "decision": "AUTO_PASS",
+      "confidence_score": 85,
+      "stage": "CONFIDENCE_SCORE",
+      "reason": "High confidence (85 >= 85), simulated auto-pass",
+      "already_in_production": false,
+      "score_details": {
+        "consensus_score": 25,
+        "conflict_safety_score": 20,
+        "matrix_score": 30,
+        "dns_score": 10,
+        "total_confidence": 85,
+        "required_threshold": 85,
+        "quarantine_floor": 50
+      }
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,adbox.sina.com.cn",
+      "type": "DOMAIN-SUFFIX",
+      "pattern": "adbox.sina.com.cn",
+      "sources": [
+        "loyalsoldier_direct"
+      ],
+      "decision": "AUTO_PASS",
+      "confidence_score": 85,
+      "stage": "CONFIDENCE_SCORE",
+      "reason": "High confidence (85 >= 85), simulated auto-pass",
+      "already_in_production": false,
+      "score_details": {
+        "consensus_score": 25,
+        "conflict_safety_score": 20,
+        "matrix_score": 30,
+        "dns_score": 10,
+        "total_confidence": 85,
+        "required_threshold": 85,
+        "quarantine_floor": 50
+      }
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,adfilter.imtt.qq.com",
+      "type": "DOMAIN-SUFFIX",
+      "pattern": "adfilter.imtt.qq.com",
+      "sources": [
+        "loyalsoldier_direct"
+      ],
+      "decision": "AUTO_PASS",
+      "confidence_score": 85,
+      "stage": "CONFIDENCE_SCORE",
+      "reason": "High confidence (85 >= 85), simulated auto-pass",
+      "already_in_production": false,
+      "score_details": {
+        "consensus_score": 25,
+        "conflict_safety_score": 20,
+        "matrix_score": 30,
+        "dns_score": 10,
+        "total_confidence": 85,
+        "required_threshold": 85,
+        "quarantine_floor": 50
+      }
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,adimg.mobile.sina.cn",
+      "type": "DOMAIN-SUFFIX",
+      "pattern": "adimg.mobile.sina.cn",
+      "sources": [
+        "loyalsoldier_direct"
+      ],
+      "decision": "AUTO_PASS",
+      "confidence_score": 85,
+      "stage": "CONFIDENCE_SCORE",
+      "reason": "High confidence (85 >= 85), simulated auto-pass",
+      "already_in_production": false,
+      "score_details": {
+        "consensus_score": 25,
+        "conflict_safety_score": 20,
+        "matrix_score": 30,
+        "dns_score": 10,
+        "total_confidence": 85,
+        "required_threshold": 85,
+        "quarantine_floor": 50
+      }
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,adimg.uve.weibo.com",
+      "type": "DOMAIN-SUFFIX",
+      "pattern": "adimg.uve.weibo.com",
+      "sources": [
+        "loyalsoldier_direct"
+      ],
+      "decision": "AUTO_PASS",
+      "confidence_score": 100,
+      "stage": "HARD_PASS",
+      "reason": "Hard Pass: Dual credentials satisfied (verified=true in decision_history: 微博官方主站与发帖/信息流API（来源：blackmatrix7 Weibo.list 2026-10-03）)",
+      "already_in_production": false,
+      "score_details": {
+        "decision_record": {
+          "rule": "DOMAIN-SUFFIX,weibo.com",
+          "decision": "APPROVED",
+          "scope": "EXACT_APP_SERVICE",
+          "decided_by": "human_consensus",
+          "decided_at": "2026-10-03T12:00:00Z",
+          "verified": true,
+          "validation_source": "config-review-2026-10-03/CHATGPT-REVIEW-FOR-DEEPSEEK-2026-10-03.md",
+          "recheck_interval_days": 180,
+          "next_review_at": "2027-04-01T12:00:00Z",
+          "reason": "微博官方主站与发帖/信息流API（来源：blackmatrix7 Weibo.list 2026-10-03）",
+          "target_file": "rules/custom/China-Personal.list"
+        }
+      }
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,adlaunch.qtfm.cn",
+      "type": "DOMAIN-SUFFIX",
+      "pattern": "adlaunch.qtfm.cn",
+      "sources": [
+        "loyalsoldier_direct"
+      ],
+      "decision": "AUTO_PASS",
+      "confidence_score": 85,
+      "stage": "CONFIDENCE_SCORE",
+      "reason": "High confidence (85 >= 85), simulated auto-pass",
+      "already_in_production": false,
+      "score_details": {
+        "consensus_score": 25,
+        "conflict_safety_score": 20,
+        "matrix_score": 30,
+        "dns_score": 10,
+        "total_confidence": 85,
+        "required_threshold": 85,
+        "quarantine_floor": 50
+      }
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,admusicpic.music.126.net",
+      "type": "DOMAIN-SUFFIX",
+      "pattern": "admusicpic.music.126.net",
+      "sources": [
+        "loyalsoldier_direct"
+      ],
+      "decision": "AUTO_PASS",
+      "confidence_score": 100,
+      "stage": "HARD_PASS",
+      "reason": "Hard Pass: Dual credentials satisfied (verified=true in decision_history: 网易云音乐核心图片与音频静态分发，已完成真机核验)",
+      "already_in_production": false,
+      "score_details": {
+        "decision_record": {
+          "rule": "DOMAIN-SUFFIX,music.126.net",
+          "decision": "AUTO_PASS",
+          "scope": "EXACT_APP_SERVICE",
+          "decided_by": "human_consensus",
+          "decided_at": "2026-10-01T15:00:00Z",
+          "verified": true,
+          "validation_source": "docs/app-audit-matrix.md",
+          "recheck_interval_days": 180,
+          "next_review_at": "2027-03-30T15:00:00Z",
+          "reason": "网易云音乐核心图片与音频静态分发，已完成真机核验",
+          "target_file": "rules/custom/China-Direct.list"
+        }
+      }
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,adnet.qq.com",
+      "type": "DOMAIN-SUFFIX",
+      "pattern": "adnet.qq.com",
+      "sources": [
+        "loyalsoldier_direct"
+      ],
+      "decision": "AUTO_PASS",
+      "confidence_score": 85,
+      "stage": "CONFIDENCE_SCORE",
+      "reason": "High confidence (85 >= 85), simulated auto-pass",
+      "already_in_production": false,
+      "score_details": {
+        "consensus_score": 25,
+        "conflict_safety_score": 20,
+        "matrix_score": 30,
+        "dns_score": 10,
+        "total_confidence": 85,
+        "required_threshold": 85,
+        "quarantine_floor": 50
+      }
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,adping.qq.com",
+      "type": "DOMAIN-SUFFIX",
+      "pattern": "adping.qq.com",
+      "sources": [
+        "loyalsoldier_direct"
+      ],
+      "decision": "AUTO_PASS",
+      "confidence_score": 85,
+      "stage": "CONFIDENCE_SCORE",
+      "reason": "High confidence (85 >= 85), simulated auto-pass",
+      "already_in_production": false,
+      "score_details": {
+        "consensus_score": 25,
+        "conflict_safety_score": 20,
+        "matrix_score": 30,
+        "dns_score": 10,
+        "total_confidence": 85,
+        "required_threshold": 85,
+        "quarantine_floor": 50
+      }
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,adpm.app.qq.com",
+      "type": "DOMAIN-SUFFIX",
+      "pattern": "adpm.app.qq.com",
+      "sources": [
+        "loyalsoldier_direct"
+      ],
+      "decision": "AUTO_PASS",
+      "confidence_score": 85,
+      "stage": "CONFIDENCE_SCORE",
+      "reason": "High confidence (85 >= 85), simulated auto-pass",
+      "already_in_production": false,
+      "score_details": {
+        "consensus_score": 25,
+        "conflict_safety_score": 20,
+        "matrix_score": 30,
+        "dns_score": 10,
+        "total_confidence": 85,
+        "required_threshold": 85,
+        "quarantine_floor": 50
+      }
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,ads-union.jd.com",
+      "type": "DOMAIN-SUFFIX",
+      "pattern": "ads-union.jd.com",
+      "sources": [
+        "loyalsoldier_direct"
+      ],
+      "decision": "AUTO_PASS",
+      "confidence_score": 85,
+      "stage": "CONFIDENCE_SCORE",
+      "reason": "High confidence (85 >= 85), simulated auto-pass",
+      "already_in_production": false,
+      "score_details": {
+        "consensus_score": 25,
+        "conflict_safety_score": 20,
+        "matrix_score": 30,
+        "dns_score": 10,
+        "total_confidence": 85,
+        "required_threshold": 85,
+        "quarantine_floor": 50
+      }
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,ads.music.126.net",
+      "type": "DOMAIN-SUFFIX",
+      "pattern": "ads.music.126.net",
+      "sources": [
+        "loyalsoldier_direct"
+      ],
+      "decision": "AUTO_PASS",
+      "confidence_score": 100,
+      "stage": "HARD_PASS",
+      "reason": "Hard Pass: Dual credentials satisfied (verified=true in decision_history: 网易云音乐核心图片与音频静态分发，已完成真机核验)",
+      "already_in_production": false,
+      "score_details": {
+        "decision_record": {
+          "rule": "DOMAIN-SUFFIX,music.126.net",
+          "decision": "AUTO_PASS",
+          "scope": "EXACT_APP_SERVICE",
+          "decided_by": "human_consensus",
+          "decided_at": "2026-10-01T15:00:00Z",
+          "verified": true,
+          "validation_source": "docs/app-audit-matrix.md",
+          "recheck_interval_days": 180,
+          "next_review_at": "2027-03-30T15:00:00Z",
+          "reason": "网易云音乐核心图片与音频静态分发，已完成真机核验",
+          "target_file": "rules/custom/China-Direct.list"
+        }
+      }
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,ads.uc.cn",
+      "type": "DOMAIN-SUFFIX",
+      "pattern": "ads.uc.cn",
+      "sources": [
+        "loyalsoldier_direct"
+      ],
+      "decision": "AUTO_PASS",
+      "confidence_score": 85,
+      "stage": "CONFIDENCE_SCORE",
+      "reason": "High confidence (85 >= 85), simulated auto-pass",
+      "already_in_production": false,
+      "score_details": {
+        "consensus_score": 25,
+        "conflict_safety_score": 20,
+        "matrix_score": 30,
+        "dns_score": 10,
+        "total_confidence": 85,
+        "required_threshold": 85,
+        "quarantine_floor": 50
+      }
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,ads.union.jd.com",
+      "type": "DOMAIN-SUFFIX",
+      "pattern": "ads.union.jd.com",
+      "sources": [
+        "loyalsoldier_direct"
+      ],
+      "decision": "AUTO_PASS",
+      "confidence_score": 85,
+      "stage": "CONFIDENCE_SCORE",
+      "reason": "High confidence (85 >= 85), simulated auto-pass",
+      "already_in_production": false,
+      "score_details": {
+        "consensus_score": 25,
+        "conflict_safety_score": 20,
+        "matrix_score": 30,
+        "dns_score": 10,
+        "total_confidence": 85,
+        "required_threshold": 85,
+        "quarantine_floor": 50
+      }
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,ads.unitychina.cn",
+      "type": "DOMAIN-SUFFIX",
+      "pattern": "ads.unitychina.cn",
+      "sources": [
+        "loyalsoldier_direct"
+      ],
+      "decision": "AUTO_PASS",
+      "confidence_score": 85,
+      "stage": "CONFIDENCE_SCORE",
+      "reason": "High confidence (85 >= 85), simulated auto-pass",
+      "already_in_production": false,
+      "score_details": {
+        "consensus_score": 25,
+        "conflict_safety_score": 20,
+        "matrix_score": 30,
+        "dns_score": 10,
+        "total_confidence": 85,
+        "required_threshold": 85,
+        "quarantine_floor": 50
+      }
+    },
+    {
       "rule": "DOMAIN-SUFFIX,ads3-normal-hl.zijieapi.com",
       "type": "DOMAIN-SUFFIX",
       "pattern": "ads3-normal-hl.zijieapi.com",
@@ -376,342 +1186,6 @@
       "rule": "DOMAIN-SUFFIX,ads3-normal.zijieapi.com",
       "type": "DOMAIN-SUFFIX",
       "pattern": "ads3-normal.zijieapi.com",
-      "sources": [
-        "loyalsoldier_direct"
-      ],
-      "decision": "AUTO_PASS",
-      "confidence_score": 85,
-      "stage": "CONFIDENCE_SCORE",
-      "reason": "High confidence (85 >= 85), simulated auto-pass",
-      "already_in_production": false,
-      "score_details": {
-        "consensus_score": 25,
-        "conflict_safety_score": 20,
-        "matrix_score": 30,
-        "dns_score": 10,
-        "total_confidence": 85,
-        "required_threshold": 85,
-        "quarantine_floor": 50
-      }
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,ads5-normal-hl.zijieapi.com",
-      "type": "DOMAIN-SUFFIX",
-      "pattern": "ads5-normal-hl.zijieapi.com",
-      "sources": [
-        "loyalsoldier_direct"
-      ],
-      "decision": "AUTO_PASS",
-      "confidence_score": 85,
-      "stage": "CONFIDENCE_SCORE",
-      "reason": "High confidence (85 >= 85), simulated auto-pass",
-      "already_in_production": false,
-      "score_details": {
-        "consensus_score": 25,
-        "conflict_safety_score": 20,
-        "matrix_score": 30,
-        "dns_score": 10,
-        "total_confidence": 85,
-        "required_threshold": 85,
-        "quarantine_floor": 50
-      }
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,ads5-normal.zijieapi.com",
-      "type": "DOMAIN-SUFFIX",
-      "pattern": "ads5-normal.zijieapi.com",
-      "sources": [
-        "loyalsoldier_direct"
-      ],
-      "decision": "AUTO_PASS",
-      "confidence_score": 85,
-      "stage": "CONFIDENCE_SCORE",
-      "reason": "High confidence (85 >= 85), simulated auto-pass",
-      "already_in_production": false,
-      "score_details": {
-        "consensus_score": 25,
-        "conflict_safety_score": 20,
-        "matrix_score": 30,
-        "dns_score": 10,
-        "total_confidence": 85,
-        "required_threshold": 85,
-        "quarantine_floor": 50
-      }
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,apilog-web.acfun.cn",
-      "type": "DOMAIN-SUFFIX",
-      "pattern": "apilog-web.acfun.cn",
-      "sources": [
-        "loyalsoldier_direct"
-      ],
-      "decision": "AUTO_PASS",
-      "confidence_score": 85,
-      "stage": "CONFIDENCE_SCORE",
-      "reason": "High confidence (85 >= 85), simulated auto-pass",
-      "already_in_production": false,
-      "score_details": {
-        "consensus_score": 25,
-        "conflict_safety_score": 20,
-        "matrix_score": 30,
-        "dns_score": 10,
-        "total_confidence": 85,
-        "required_threshold": 85,
-        "quarantine_floor": 50
-      }
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,log-sdk.gifshow.com",
-      "type": "DOMAIN-SUFFIX",
-      "pattern": "log-sdk.gifshow.com",
-      "sources": [
-        "loyalsoldier_direct"
-      ],
-      "decision": "AUTO_PASS",
-      "confidence_score": 85,
-      "stage": "CONFIDENCE_SCORE",
-      "reason": "High confidence (85 >= 85), simulated auto-pass",
-      "already_in_production": false,
-      "score_details": {
-        "consensus_score": 25,
-        "conflict_safety_score": 20,
-        "matrix_score": 30,
-        "dns_score": 10,
-        "total_confidence": 85,
-        "required_threshold": 85,
-        "quarantine_floor": 50
-      }
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,ntp.tencent.com",
-      "type": "DOMAIN-SUFFIX",
-      "pattern": "ntp.tencent.com",
-      "sources": [
-        "loyalsoldier_direct"
-      ],
-      "decision": "AUTO_PASS",
-      "confidence_score": 85,
-      "stage": "CONFIDENCE_SCORE",
-      "reason": "High confidence (85 >= 85), simulated auto-pass",
-      "already_in_production": false,
-      "score_details": {
-        "consensus_score": 25,
-        "conflict_safety_score": 20,
-        "matrix_score": 30,
-        "dns_score": 10,
-        "total_confidence": 85,
-        "required_threshold": 85,
-        "quarantine_floor": 50
-      }
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,ntp1.tencent.com",
-      "type": "DOMAIN-SUFFIX",
-      "pattern": "ntp1.tencent.com",
-      "sources": [
-        "loyalsoldier_direct"
-      ],
-      "decision": "AUTO_PASS",
-      "confidence_score": 85,
-      "stage": "CONFIDENCE_SCORE",
-      "reason": "High confidence (85 >= 85), simulated auto-pass",
-      "already_in_production": false,
-      "score_details": {
-        "consensus_score": 25,
-        "conflict_safety_score": 20,
-        "matrix_score": 30,
-        "dns_score": 10,
-        "total_confidence": 85,
-        "required_threshold": 85,
-        "quarantine_floor": 50
-      }
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,ntp2.tencent.com",
-      "type": "DOMAIN-SUFFIX",
-      "pattern": "ntp2.tencent.com",
-      "sources": [
-        "loyalsoldier_direct"
-      ],
-      "decision": "AUTO_PASS",
-      "confidence_score": 85,
-      "stage": "CONFIDENCE_SCORE",
-      "reason": "High confidence (85 >= 85), simulated auto-pass",
-      "already_in_production": false,
-      "score_details": {
-        "consensus_score": 25,
-        "conflict_safety_score": 20,
-        "matrix_score": 30,
-        "dns_score": 10,
-        "total_confidence": 85,
-        "required_threshold": 85,
-        "quarantine_floor": 50
-      }
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,ntp3.tencent.com",
-      "type": "DOMAIN-SUFFIX",
-      "pattern": "ntp3.tencent.com",
-      "sources": [
-        "loyalsoldier_direct"
-      ],
-      "decision": "AUTO_PASS",
-      "confidence_score": 85,
-      "stage": "CONFIDENCE_SCORE",
-      "reason": "High confidence (85 >= 85), simulated auto-pass",
-      "already_in_production": false,
-      "score_details": {
-        "consensus_score": 25,
-        "conflict_safety_score": 20,
-        "matrix_score": 30,
-        "dns_score": 10,
-        "total_confidence": 85,
-        "required_threshold": 85,
-        "quarantine_floor": 50
-      }
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,ntp4.tencent.com",
-      "type": "DOMAIN-SUFFIX",
-      "pattern": "ntp4.tencent.com",
-      "sources": [
-        "loyalsoldier_direct"
-      ],
-      "decision": "AUTO_PASS",
-      "confidence_score": 85,
-      "stage": "CONFIDENCE_SCORE",
-      "reason": "High confidence (85 >= 85), simulated auto-pass",
-      "already_in_production": false,
-      "score_details": {
-        "consensus_score": 25,
-        "conflict_safety_score": 20,
-        "matrix_score": 30,
-        "dns_score": 10,
-        "total_confidence": 85,
-        "required_threshold": 85,
-        "quarantine_floor": 50
-      }
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,ntp5.tencent.com",
-      "type": "DOMAIN-SUFFIX",
-      "pattern": "ntp5.tencent.com",
-      "sources": [
-        "loyalsoldier_direct"
-      ],
-      "decision": "AUTO_PASS",
-      "confidence_score": 85,
-      "stage": "CONFIDENCE_SCORE",
-      "reason": "High confidence (85 >= 85), simulated auto-pass",
-      "already_in_production": false,
-      "score_details": {
-        "consensus_score": 25,
-        "conflict_safety_score": 20,
-        "matrix_score": 30,
-        "dns_score": 10,
-        "total_confidence": 85,
-        "required_threshold": 85,
-        "quarantine_floor": 50
-      }
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,open.e.189.cn",
-      "type": "DOMAIN-SUFFIX",
-      "pattern": "open.e.189.cn",
-      "sources": [
-        "acl4ssr_china"
-      ],
-      "decision": "AUTO_PASS",
-      "confidence_score": 100,
-      "stage": "HARD_PASS",
-      "reason": "Hard Pass: Dual credentials satisfied (verified=true in decision_history: 中国电信官方门户、宽带报修与账户直连)",
-      "already_in_production": false,
-      "score_details": {
-        "decision_record": {
-          "rule": "DOMAIN-SUFFIX,189.cn",
-          "decision": "APPROVED",
-          "scope": "EXACT_APP_SERVICE",
-          "decided_by": "human_approved",
-          "decided_at": "2026-10-02T12:45:00Z",
-          "verified": true,
-          "validation_source": "personal_app_audit",
-          "recheck_interval_days": 180,
-          "next_review_at": "2027-03-31T12:45:00Z",
-          "reason": "中国电信官方门户、宽带报修与账户直连",
-          "target_file": "rules/custom/China-Personal.list"
-        }
-      }
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,p3-ad-sign.byteimg.com",
-      "type": "DOMAIN-SUFFIX",
-      "pattern": "p3-ad-sign.byteimg.com",
-      "sources": [
-        "loyalsoldier_direct"
-      ],
-      "decision": "AUTO_PASS",
-      "confidence_score": 85,
-      "stage": "CONFIDENCE_SCORE",
-      "reason": "High confidence (85 >= 85), simulated auto-pass",
-      "already_in_production": false,
-      "score_details": {
-        "consensus_score": 25,
-        "conflict_safety_score": 20,
-        "matrix_score": 30,
-        "dns_score": 10,
-        "total_confidence": 85,
-        "required_threshold": 85,
-        "quarantine_floor": 50
-      }
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,p6-ad-sign.byteimg.com",
-      "type": "DOMAIN-SUFFIX",
-      "pattern": "p6-ad-sign.byteimg.com",
-      "sources": [
-        "loyalsoldier_direct"
-      ],
-      "decision": "AUTO_PASS",
-      "confidence_score": 85,
-      "stage": "CONFIDENCE_SCORE",
-      "reason": "High confidence (85 >= 85), simulated auto-pass",
-      "already_in_production": false,
-      "score_details": {
-        "consensus_score": 25,
-        "conflict_safety_score": 20,
-        "matrix_score": 30,
-        "dns_score": 10,
-        "total_confidence": 85,
-        "required_threshold": 85,
-        "quarantine_floor": 50
-      }
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,p9-ad-sign.byteimg.com",
-      "type": "DOMAIN-SUFFIX",
-      "pattern": "p9-ad-sign.byteimg.com",
-      "sources": [
-        "loyalsoldier_direct"
-      ],
-      "decision": "AUTO_PASS",
-      "confidence_score": 85,
-      "stage": "CONFIDENCE_SCORE",
-      "reason": "High confidence (85 >= 85), simulated auto-pass",
-      "already_in_production": false,
-      "score_details": {
-        "consensus_score": 25,
-        "conflict_safety_score": 20,
-        "matrix_score": 30,
-        "dns_score": 10,
-        "total_confidence": 85,
-        "required_threshold": 85,
-        "quarantine_floor": 50
-      }
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,wlog.kuaishou.com",
-      "type": "DOMAIN-SUFFIX",
-      "pattern": "wlog.kuaishou.com",
       "sources": [
         "loyalsoldier_direct"
       ],
