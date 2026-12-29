@@ -878,6 +878,99 @@ button[data-view=ping]{gap:3px}
 
 
 </style>
+
+<!-- Four scenes / folio-r1 -->
+<script>
+/* Fuyu / four scenes. No link or data payload changes. */
+(() => {
+ 'use strict';
+ const root=document.documentElement, page='loon', key='fy.scene.'+page;
+ const scenes='oabca', recommendation='a';
+ const pick=()=>{try{return localStorage.getItem(key)}catch{return null}};
+ const codes={original:'o',o:'o',a:'a',b:'b',c:'c'};
+ const raw=(new URLSearchParams(location.search).get('scene')||'').toLowerCase();
+ const explicit=Object.hasOwn(codes,raw)?codes[raw]:null;
+ const previous=pick(), available=[...scenes].filter(x=>x!==previous);
+ // A short-lived, destination-bound handoff also works for noreferrer links.
+ const site=h=>h==='o-ous.com'||h.endsWith('.o-ous.com');
+ let carry='';
+ try{
+   if(page!=='home' && performance.getEntriesByType('navigation')[0]?.type!=='reload'){
+     const pair=document.cookie.match(/(?:^|; *)fy_art_next=([oabc])~([a-z0-9.-]+)(?:;|$)/);
+     if(pair&&pair[2]===location.hostname)carry=pair[1];
+   }
+ }catch{}
+ const code=explicit||carry||available[Math.floor(Math.random()*available.length)]||recommendation;
+ if(page==='home'||page==='ink'){
+   let sky;
+   try{sky=JSON.parse(localStorage.getItem('fuyu.reverie.v4')||'{}').sky}catch{}
+   let saved;
+   try{saved=document.cookie.match(/(?:^|;\s*)fuyu_theme=(light|dark)(?:;|$)/)?.[1]}catch{}
+   const requested=new URLSearchParams(location.search).get('theme');
+   const hour=new Date().getHours();
+   root.dataset.theme=['dark','light'].includes(requested)?requested:saved||
+      (sky==='night'||(sky!=='day'&&(hour<6||hour>=19))?'dark':'light');
+ }
+ root.dataset.folio=code;
+ try{localStorage.setItem(key,code)}catch{}
+ if(location.protocol==='https:'&&site(location.hostname)){
+   function send(e){
+     const a=e.target.closest?.('a[href]');
+     if(!a)return;
+     try{
+       const u=new URL(a.href,location.href);
+       if(u.protocol!=='https:'||!site(u.hostname)||u.pathname===location.pathname&&u.hostname===location.hostname)return;
+       document.cookie='fy_art_next='+code+'~'+u.hostname+';Max-Age=12;Domain=o-ous.com;Path=/;Secure;SameSite=Lax';
+     }catch{}
+   }
+   for(const event of ['click','auxclick'])document.addEventListener(event,send,true);
+ }
+ if(code==='o')return;
+ root.classList.add('fy-art');
+ function observe(){
+   const scene=document.querySelector('.sky');
+   if(!scene)return;
+   let visible=true;
+   const sync=()=>scene.classList.toggle('fy-rest',!visible||document.hidden);
+   if('IntersectionObserver'in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync()}).observe(scene);
+   document.addEventListener('visibilitychange',sync);sync();
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',observe,{once:true});
+ else observe();
+})();
+
+</script>
+<style id="fy-scenes">/* Only the active image is resolved by the browser. */
+:root[data-folio=a]{--fy-sky:url(https://o-ous.com/landscape/folio-r1/clash-ald.webp)}
+:root[data-folio=a][data-theme=dark]{--fy-sky:url(https://o-ous.com/landscape/folio-r1/clash-add.webp)}
+:root[data-folio=b]{--fy-sky:url(https://o-ous.com/landscape/folio-r1/clash-bld.webp)}
+:root[data-folio=b][data-theme=dark]{--fy-sky:url(https://o-ous.com/landscape/folio-r1/clash-bdd.webp)}
+:root[data-folio=c]{--fy-sky:url(https://o-ous.com/landscape/folio-r1/clash-cld.webp)}
+:root[data-folio=c][data-theme=dark]{--fy-sky:url(https://o-ous.com/landscape/folio-r1/clash-cdd.webp)}
+@media(max-width:720px){
+:root[data-folio=a]{--fy-sky:url(https://o-ous.com/landscape/folio-r1/clash-alm.webp)}
+:root[data-folio=a][data-theme=dark]{--fy-sky:url(https://o-ous.com/landscape/folio-r1/clash-adm.webp)}
+:root[data-folio=b]{--fy-sky:url(https://o-ous.com/landscape/folio-r1/clash-blm.webp)}
+:root[data-folio=b][data-theme=dark]{--fy-sky:url(https://o-ous.com/landscape/folio-r1/clash-bdm.webp)}
+:root[data-folio=c]{--fy-sky:url(https://o-ous.com/landscape/folio-r1/clash-clm.webp)}
+:root[data-folio=c][data-theme=dark]{--fy-sky:url(https://o-ous.com/landscape/folio-r1/clash-cdm.webp)}
+}
+
+.fy-art .sky{isolation:isolate;position:relative;overflow:hidden}
+.fy-art .sky :is(.fy-horizon,.fy-scene,.fy-mist,.horizon,.heaven,.sky-bg,.painting,.plate,.stellars,.flow,.cloudbank,.jade-instrument){display:none!important}
+.fy-art .sky:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:var(--fy-sky) center / 100% 100% no-repeat;opacity:1;filter:none;mask-image:none}
+.fy-art .sky:after{content:"";position:absolute;inset:10% 4% 10% 37%;pointer-events:none;z-index:-1;background:radial-gradient(ellipse 30% 13% at 50% 70%,#fff5d959,transparent),radial-gradient(ellipse 36% 21% at 66% 44%,#e7c08038,transparent);opacity:.44;mix-blend-mode:screen;mask-image:none}
+@media(prefers-reduced-motion:no-preference){.fy-art .sky:after{animation:fy-cloud 12s ease-in-out infinite alternate}.fy-art .sky.fy-rest:after{animation-play-state:paused}}
+@keyframes fy-cloud{from{opacity:.22;transform:translateX(-12%)}to{opacity:.85;transform:translateX(8%)}}
+
+@media(max-width:600px){.catalog h2.section{flex-wrap:wrap;row-gap:3px;white-space:nowrap}.catalog .meta-stamp{margin-left:0;flex:1 0 95%;white-space:normal;text-align:left;line-height:1.6}}
+
+@media(prefers-reduced-motion:no-preference){
+ .fy-art .sky:before{animation:fy-far 24s ease-in-out infinite alternate}
+ .fy-art .sky.fy-rest:before{animation-play-state:paused}
+}
+@keyframes fy-far{from{transform:scale(1)}to{transform:scale(1.026) translateX(-.38%)}}
+</style>
 </head>
 <body class="page-loon">
 <a class="skip" href="#main">跳到内容</a>
