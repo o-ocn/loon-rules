@@ -18,6 +18,12 @@
 
 ## 二、当前状态与基线定型
 
+### 2026-12-30 · 规则入口四景试运行
+
+- `9d073e8` 仅调整 `dist/index.html` 视觉层。保留原景，新增松壑云瀑、一川明月、云阙星图，独立打开侧重松壑，从浮屿链接进入可承接来景。规则、插件、下载、版本校验和发布工作流均沿用原逻辑。
+- [正式工作流 52572984742](https://github.com/o-ocn/loon-rules/actions/runs/52572984742) 构建及 Pages 发布通过，首发 `d339cbcb`。页面 1440 / 390、四景日夜已测，线上无参数 HTML 与发布源一致，日夜各一次浏览器抽验。窄屏使用浏览器模拟。
+- 12 张按需图依赖 `https://o-ous.com/landscape/folio-r1/clash-*.webp`，均已逐一核对。主站回退需保留该组文件或先撤回此页。回退仅逆转上述页面改动并走原 CI，不动分流规则。首发前 Pages 为 `9a88efe5`。
+
 ### 2026-12-25 · Cloudflare Pages 发布前版本门禁瞬时 503 重试修复与三方复审（`59ca10a`）
 
 - **故障与根因**：GitHub Actions [运行 51778012838](https://github.com/o-ocn/loon-rules/actions/runs/51778012838)（2026-12-25 11:35 UTC，触发自并行会话门户安全提交 `1b53ac4`）在 `pages-deploy` 任务 `Check release is current before deployment` 步骤失败，日志为 `[FAIL] HTTP Error 503: Backend.max_conn reached`（GitHub Raw / Fastly 边缘瞬时 503）。排查确认为 `scripts/verify_pages_release.py` 中 `is_current_release()` 缺少瞬时错误重试机制（此前仅发布后 `verify_release()` 有重试），非门户提交 `758ba08..1b53ac4` 代码缺陷。
